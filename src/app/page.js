@@ -14,7 +14,11 @@ export const metadata = generateSEO({
 
 export default async function Home() {
   const data = await getCategoryProducts("shirts");
-  const products = Array.isArray(data?.category) ? data.category : [];
+  const products = Array.isArray(data?.products)
+    ? data.products
+    : Array.isArray(data?.category)
+      ? data.category
+      : [];
 
   const productLinks = products.slice(0, 12).map((p) => ({
     href: `/product/${p.slug}`,

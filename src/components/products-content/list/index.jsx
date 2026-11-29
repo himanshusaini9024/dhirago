@@ -110,8 +110,8 @@ export default function ProductList({ initialProducts, slug }) {
   const [showFilters, setShowFilters] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
   const cols = useSyncExternalStore(subscribeCols, readStoredCols, () => 4);
-  const [filters, setFilters] = useState({ size: [], color: [], maxPrice: 10000 });
-  const [debouncedPrice, setDebouncedPrice] = useState(10000);
+  const [filters, setFilters] = useState({ size: [], color: [], maxPrice: 20000 });
+  const [debouncedPrice, setDebouncedPrice] = useState(20000);
   const [touchStartY, setTouchStartY] = useState(0);
   const [touchEndY, setTouchEndY] = useState(0);
 
@@ -170,7 +170,7 @@ export default function ProductList({ initialProducts, slug }) {
     setFilters({
       size: size ? size.split(",") : [],
       color: color ? color.split(",") : [],
-      maxPrice: price ? Number(price) : 10000,
+      maxPrice: price ? Number(price) : 20000,
     });
     setSort(sortParam);
     setIsInitialized(true);
@@ -192,7 +192,7 @@ export default function ProductList({ initialProducts, slug }) {
     const params = new URLSearchParams();
     if (filters.size.length) params.set("size", filters.size.join(","));
     if (filters.color.length) params.set("color", filters.color.join(","));
-    if (debouncedPrice < 10000) params.set("price", debouncedPrice.toString());
+    if (debouncedPrice < 20000) params.set("price", debouncedPrice.toString());
     if (sort && sort !== "popular") params.set("sort", sort);
     const newQuery = params.toString();
     const currentQuery = searchParams.toString();
@@ -234,7 +234,7 @@ export default function ProductList({ initialProducts, slug }) {
     high: "Price: High → Low",
   };
   const activeCount = filters.size.length + filters.color.length;
-  const pricePct = Math.round((filters.maxPrice / 10000) * 100);
+  const pricePct = Math.round((filters.maxPrice / 20000) * 100);
 
   // 11-11 style: bar lives below the banner, then becomes fixed under the site header.
   const [barFixed, setBarFixed] = useState(false);
@@ -646,7 +646,7 @@ export default function ProductList({ initialProducts, slug }) {
                     <input
                       type="range"
                       min="0"
-                      max="10000"
+                      max="20000"
                       step="100"
                       value={filters.maxPrice}
                       style={{ "--fill": `${pricePct}%` }}
@@ -672,7 +672,7 @@ export default function ProductList({ initialProducts, slug }) {
               {/* Footer — fixed at bottom, never overlaps scroll */}
               <div className="flex-shrink-0 flex gap-3 px-8 py-5 border-t border-[#C4A882]/20 bg-[#FCFBF8]">
                 <button
-                  onClick={() => setFilters({ size: [], color: [], maxPrice: 10000 })}
+                  onClick={() => setFilters({ size: [], color: [], maxPrice: 20000 })}
                   className={`${josefin.className} flex-1 py-[0.9rem] border border-[#1C1814]/20 bg-transparent text-[10px] tracking-[0.25em] uppercase text-[#1C1814] cursor-pointer transition-all duration-250 hover:border-[#1C1814]/50 hover:bg-[#1C1814]/[0.03]`}
                 >
                   Clear All

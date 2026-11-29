@@ -21,7 +21,8 @@ import shopCollection from "../../data/shop-our-collection.json";
 import Marqueequoto from "../../components/page-intro/marque";
 
 const bySlug = (list, slug) => list.find((p) => p.slug === slug);
-
+export const FESTIVE_SALE_ENABLED =
+  process.env.NEXT_PUBLIC_FESTIVE_SALE_ENABLED === "true";
 const MOODS = [
   { title: "Ombre", slug: "blue-ombre-kantha-detailed-shirt" },
   { title: "Hand Embroidered", slug: "natural-grey-hand-embroidered-shirt" },
@@ -58,7 +59,7 @@ export default function HomeNew({ products = [] }) {
   return (
     <div style={PAPER_BG} className="text-[#2b241c]">
       {/* <CinematicHero /> */}
-
+    {FESTIVE_SALE_ENABLED ? (
       <TwoUp
         panels={[
           {
@@ -75,7 +76,9 @@ export default function HomeNew({ products = [] }) {
             src: "https://images.dhirago.com/ecommerce/Home/homedesk2.jpeg?v=22",
             srcMobile: "https://images.dhirago.com/ecommerce/Home/homemobile2.jpeg?v=1112222",
             alt: indigo?.name || "Dhirago rare moment",
-            href: indigo ? `/product/${indigo.slug}` : "/collections/shirts",
+            href: indigo
+              ? `/product/${indigo.slug}`
+              : "/collections/shirts",
             width: 1920,
             height: 1080,
             mobileWidth: 1080,
@@ -83,6 +86,9 @@ export default function HomeNew({ products = [] }) {
           },
         ]}
       />
+    ) : (
+      <PageIntro />
+    )}
 
       {/* Image banner in place of PageIntro video hero */}
       {/* <TwoUp

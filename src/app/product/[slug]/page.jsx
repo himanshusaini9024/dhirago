@@ -6,6 +6,10 @@ import ScrollToTop from "../../../components/product-single/ScrollToTop";
 import { generateSEO } from "../../../utils/seo";
 import { sortProductImages } from "../../../utils/sortProductImages";
 import { resolveProductPrice } from "../../../lib/festiveSale";
+import {
+  buildProductBreadcrumbs,
+  breadcrumbsToJsonLd,
+} from "../../../lib/productBreadcrumbs";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.dhirago.com";
@@ -147,30 +151,7 @@ export default async function ProductPage({ params }) {
         },
       }),
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Home",
-          item: SITE_URL,
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Shirts",
-          item: `${SITE_URL}/collections/shirts`,
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: product.name,
-          item: `${SITE_URL}/product/${slug}`,
-        },
-      ],
-    },
+    breadcrumbsToJsonLd(buildProductBreadcrumbs(product, SITE_URL)),
   ];
 
   const firstImage = imageUrls[0] || null;

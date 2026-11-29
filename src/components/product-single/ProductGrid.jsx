@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Gallery from "./gallery";
 import Content from "./content";
+import Breadcrumb from "../breadcrumb";
 
 export default function ProductGrid({ product }) {
   // clip allows sticky; existing global overflow-x:hidden breaks it
@@ -22,9 +23,12 @@ export default function ProductGrid({ product }) {
   return (
     <div
       data-pdp-grid
-      className="flex w-full flex-col md:mx-auto md:grid md:max-w-[1200px] md:grid-cols-[minmax(0,1fr)_340px] md:items-start md:justify-center md:gap-8 md:px-6 md:pt-16 lg:grid-cols-[minmax(0,680px)_360px] lg:gap-14"
+      className="flex w-full flex-col md:mx-auto md:grid md:max-w-[1200px] md:grid-cols-[minmax(0,1fr)_340px] md:items-start md:justify-center md:gap-8 md:px-6 md:pt-10 lg:grid-cols-[minmax(0,680px)_360px] lg:gap-14 lg:pt-12"
     >
       <div className="w-full min-w-0">
+        <div className="px-4 pt-3 md:px-0 md:pt-0 md:pb-3">
+          <Breadcrumb product={product} />
+        </div>
         <Gallery images={product.images} />
       </div>
 

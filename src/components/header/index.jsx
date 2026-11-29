@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import Cookies from "js-cookie";
 import SearchModal from "../../components/searchmodal";
@@ -19,22 +19,30 @@ const josefin = Josefin_Sans({
   weight: ["300", "400", "500"],
 });
 
+/** Soft luxury easing — slow settle, no bounce */
+const EASE_LUX = [0.22, 1, 0.36, 1];
+const DROPDOWN_DURATION = 0.55;
+const PANEL_DURATION = 0.48;
+
+const SHOP_CATEGORIES = [
+  { label: "Shirts", href: "/collections/shirts" },
+  { label: "Bygones", href: "/collections/bygones" },
+];
+
 const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Shop", href: "/collections/shirts" },
+  {
+    label: "Shop",
+    href: "/collections/shirts",
+    children: SHOP_CATEGORIES,
+  },
   { label: "About", href: "/about" },
   { label: "Materials", href: "/pages/better-materials" },
   { label: "Handwork", href: "/handwork" },
   { label: "Timeless", href: "/timeless" },
 ];
 
-const MOBILE_NAV_LINKS = [
-  { label: "Shop", href: "/collections/shirts" },
-  { label: "About", href: "/about" },
-  { label: "Materials", href: "/pages/better-materials" },
-  { label: "Handwork", href: "/handwork" },
-  { label: "Timeless", href: "/timeless" },
-];
+const MOBILE_NAV_LINKS = NAV_LINKS.filter((link) => link.href !== "/");
 
 const ANNOUNCEMENTS = [
   ...(FESTIVE_SALE_ENABLED
@@ -42,6 +50,35 @@ const ANNOUNCEMENTS = [
     : []),
   <>Free Shipping on all products</>,
 ];
+
+const dropdownVariants = {
+  hidden: { opacity: 0, y: -8 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: DROPDOWN_DURATION,
+      ease: EASE_LUX,
+      when: "beforeChildren",
+      staggerChildren: 0.08,
+      delayChildren: 0.1,
+    },
+  },
+  exit: {
+    opacity: 0,
+    y: -4,
+    transition: { duration: 0.32, ease: EASE_LUX },
+  },
+};
+
+const dropdownItemVariants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.42, ease: EASE_LUX },
+  },
+};
 
 const Header = () => {
   const dispatch = useDispatch();
@@ -55,7 +92,10 @@ const Header = () => {
   const user = useSelector((state) => state.auth.user);
   const [loginOpen, setLoginOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  // Avoid hydration mismatch: redux-persist cart differs between SSR and client
+  const [shopOpen, setShopOpen] = useState(false);
+  /** null = root list; 'shop' = drill-down panel */
+  const [mobilePanel, setMobilePanel] = useState(null);
+  const shopCloseTimer = useRef(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -90,7 +130,6 @@ const Header = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // On the home page the header floats transparently over the banner until the user scrolls.
   const overlay = pathname === "/" && !pastTop && !menuOpen;
   const tone = overlay ? "text-white" : "text-black";
   const bar = overlay ? "bg-white" : "bg-black";
@@ -104,31 +143,90 @@ const Header = () => {
     return () => clearInterval(t);
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) setMobilePanel(null);
+  }, [menuOpen]);
+
+  const openShop = () => {
+    if (shopCloseTimer.current) clearTimeout(shopCloseTimer.current);
+    setShopOpen(true);
+  };
+
+  const closeShopSoon = () => {
+    if (shopCloseTimer.current) clearTimeout(shopCloseTimer.current);
+    // Linger so the cursor can reach the panel without flicker
+    shopCloseTimer.current = setTimeout(() => setShopOpen(false), 220);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (shopCloseTimer.current) clearTimeout(shopCloseTimer.current);
+    };
+  }, []);
+
+  const shopActive = SHOP_CATEGORIES.some(
+    (c) => pathname === c.href || pathname.startsWith(`${c.href}/`),
+  );
+
   const iconBtn = `inline-flex items-center justify-center w-9 h-9 ${tone} hover:opacity-60 transition-[opacity,color] duration-500`;
+
+  const cycleAnnounce = (dir) => {
+    if (ANNOUNCEMENTS.length < 2) return;
+    setAnnounceIndex((i) =>
+      dir === "next"
+        ? (i + 1) % ANNOUNCEMENTS.length
+        : (i - 1 + ANNOUNCEMENTS.length) % ANNOUNCEMENTS.length,
+    );
+  };
+
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <>
-      {/* Announcement slider */}
-        <div
-          className={`fixed left-0 w-full z-[60] bg-black text-white transition-[top] duration-500 ease-in ${
-            overlay ? "-top-[60px]" : "top-0"
-          }`}
-        >
-          <div className="relative h-[36px] overflow-hidden">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.p
-                key={announceIndex}
-                initial={{ y: 14, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -14, opacity: 0 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0 flex items-center justify-center font-fuutra text-center text-[10px] font-semibold sm:text-[12px] lg:tracking-[0.122rem] uppercase px-4"
-              >
-                {ANNOUNCEMENTS[announceIndex]}
-              </motion.p>
-            </AnimatePresence>
-          </div>
+      <div
+        className={`fixed left-0 w-full z-[60] bg-black text-white transition-[top] duration-500 ease-in ${
+          overlay ? "-top-[60px]" : "top-0"
+        }`}
+      >
+        <div className="relative h-[36px] overflow-hidden flex items-center justify-center">
+          {ANNOUNCEMENTS.length > 1 && (
+            <button
+              type="button"
+              aria-label="Previous announcement"
+              onClick={() => cycleAnnounce("prev")}
+              className="absolute left-3 sm:left-6 z-10 p-1 opacity-70 hover:opacity-100 transition-opacity"
+            >
+              <span aria-hidden className="text-[10px] tracking-widest">
+                &lt;
+              </span>
+            </button>
+          )}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.p
+              key={announceIndex}
+              initial={{ y: 14, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -14, opacity: 0 }}
+              transition={{ duration: 0.45, ease: EASE_LUX }}
+              className="absolute inset-0 flex items-center justify-center font-fuutra text-center text-[10px] font-semibold sm:text-[12px] lg:tracking-[0.122rem] uppercase px-10"
+            >
+              {ANNOUNCEMENTS[announceIndex]}
+            </motion.p>
+          </AnimatePresence>
+          {ANNOUNCEMENTS.length > 1 && (
+            <button
+              type="button"
+              aria-label="Next announcement"
+              onClick={() => cycleAnnounce("next")}
+              className="absolute right-3 sm:right-6 z-10 p-1 opacity-70 hover:opacity-100 transition-opacity"
+            >
+              <span aria-hidden className="text-[10px] tracking-widest">
+                &gt;
+              </span>
+            </button>
+          )}
         </div>
+      </div>
 
       <header
         className={`
@@ -140,16 +238,13 @@ const Header = () => {
           ${scrolled && !overlay ? "shadow-[0_1px_0_rgba(0,0,0,0.08)]" : ""}
         `}
       >
-        {/* Visual fade only — must not sit as a click-blocking plate over the banner */}
         {overlay && (
           <div
             aria-hidden
             className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/35 to-transparent"
           />
         )}
-        {/* Keep wrappers click-through on home overlay; only controls capture clicks */}
         <div className={`relative w-full ${overlay ? "" : "pointer-events-auto"}`}>
-          {/* Top row: menu | logo | icons */}
           <div className="relative flex items-center justify-between h-[56px] lg:h-[64px] px-4 sm:px-6 lg:px-10">
             <button
               aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -234,23 +329,96 @@ const Header = () => {
             </div>
           </div>
 
-          {/* Desktop nav — centered under logo.
-              Full-width nav must stay click-through; only each link captures clicks. */}
           <nav
             className={`${josefin.className} pointer-events-none hidden lg:flex items-center justify-center gap-7 xl:gap-9 p-3.5 text-[11px] xl:text-[12px] tracking-[0.22em] uppercase`}
           >
             {NAV_LINKS.map((link) => {
-              const active =
-                link.href === "/"
+              const active = link.children?.length
+                ? shopActive
+                : link.href === "/"
                   ? pathname === "/"
                   : pathname === link.href ||
                     pathname.startsWith(`${link.href}/`);
+
+              if (link.children?.length) {
+                return (
+                  <div
+                    key={link.label}
+                    className="pointer-events-auto relative"
+                    onMouseEnter={openShop}
+                    onMouseLeave={closeShopSoon}
+                    onFocus={openShop}
+                    onBlur={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget)) {
+                        closeShopSoon();
+                      }
+                    }}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={shopOpen}
+                      aria-haspopup="true"
+                      onClick={() => setShopOpen((v) => !v)}
+                      className={`relative uppercase  transition-opacity duration-500 ${
+                        active || shopOpen
+                          ? "opacity-100"
+                          : "opacity-80 hover:opacity-100"
+                      }`}
+                    >
+                      {link.label}
+                      <span
+                        aria-hidden
+                        className={`absolute left-0 -bottom-0.5 h-px bg-current transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          shopOpen || active ? "w-full opacity-100" : "w-0 opacity-0"
+                        }`}
+                      />
+                    </button>
+
+                    <AnimatePresence>
+                      {shopOpen && (
+                        <motion.div
+                          variants={dropdownVariants}
+                          initial="hidden"
+                          animate="visible"
+                          exit="exit"
+                          className="absolute left-1/2 top-full z-50 mt-4 min-w-[10.5rem] -translate-x-1/2 bg-white/95 backdrop-blur-sm py-2 shadow-[0_12px_40px_rgba(0,0,0,0.06)]"
+                          role="menu"
+                        >
+                          {link.children.map((child) => {
+                            const childActive =
+                              pathname === child.href ||
+                              pathname.startsWith(`${child.href}/`);
+                            return (
+                              <motion.div
+                                key={child.href}
+                                variants={dropdownItemVariants}
+                              >
+                                <Link
+                                  href={child.href}
+                                  role="menuitem"
+                                  onClick={() => setShopOpen(false)}
+                                  className={`block px-3 py-2.5 text-center text-[12px]  tracking-[0.04em] text-black transition-opacity duration-400 hover:opacity-50 ${
+                                    childActive ? "opacity-100" : "opacity-75"
+                                  }`}
+                                >
+                                  {child.label}
+                                </Link>
+                              </motion.div>
+                            );
+                          })}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              }
+
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`pointer-events-auto transition-opacity duration-200 ${
-                    active ? "opacity-100" : "opacity-100 hover:opacity-100"
+                  className={`pointer-events-auto transition-opacity duration-500 ${
+                    active ? "opacity-100" : "opacity-80 hover:opacity-100"
                   }`}
                 >
                   {link.label}
@@ -274,8 +442,8 @@ const Header = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.4 }}
-                  className="fixed inset-0 bg-black/40 backdrop-blur-md z-[9998]"
+                  transition={{ duration: 0.45, ease: EASE_LUX }}
+                  className="fixed inset-0 bg-black/35 backdrop-blur-[2px] z-[9998]"
                 />
               </Dialog.Overlay>
               <Dialog.Content asChild>
@@ -283,12 +451,13 @@ const Header = () => {
                   initial={{ x: "-100%" }}
                   animate={{ x: 0 }}
                   exit={{ x: "-100%" }}
-                  transition={{ type: "spring", stiffness: 90, damping: 20 }}
-                  className="fixed top-0 left-0 h-full w-[320px] sm:w-[360px] bg-white z-[9999] flex flex-col shadow-2xl"
+                  transition={{ duration: 0.55, ease: EASE_LUX }}
+                  className="fixed top-0 left-0 h-full w-[min(100vw,22rem)] bg-[#f7f6f4] z-[9999] flex flex-col shadow-2xl overflow-hidden"
                 >
                   <Dialog.Title className="sr-only">Menu</Dialog.Title>
+
                   <div className="relative">
-                    <img
+                      <img
                       src={`https://images.dhirago.com/ecommerce/banner/dsc06480.webp?${process.env.NEXT_PUBLIC_IMAGE_VERSION}`}
                       alt=""
                       className="w-full h-40 object-cover"
@@ -296,70 +465,182 @@ const Header = () => {
                     <button
                       aria-label="Close menu"
                       title="Close menu"
-                      onClick={() => setMenuOpen(false)}
-                      className="absolute top-3 right-3 bg-white rounded-full w-8 h-8 flex items-center justify-center shadow"
+                      onClick={closeMenu}
+                      className="w-9 h-9 -ml-1 float-right flex items-center justify-center text-black/80 hover:text-black transition-colors duration-300"
                     >
-                      ✕
+                      <span aria-hidden className="text-lg leading-none">
+                        ×
+                      </span>
                     </button>
                   </div>
-                  <motion.div
-                    initial={{ opacity: 0, x: -30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.1 }}
-                    className={`flex-1 overflow-y-auto px-6 py-6 ${josefin.className}`}
-                  >
-                    <nav className="flex flex-col">
-                      {MOBILE_NAV_LINKS.map((link) => (
-                        <Link
-                          key={link.href}
-                          href={link.href}
-                          onClick={() => setMenuOpen(false)}
-                          className="py-4 text-[13px] tracking-[0.18em] uppercase text-black border-b border-[#ece8e2]"
-                        >
-                          {link.label}
-                        </Link>
-                      ))}
 
-                      <Link
-                        href="/cart"
-                        prefetch={false}
-                        onClick={() => setMenuOpen(false)}
-                        className="py-4 text-[13px] tracking-[0.18em] uppercase text-black border-b border-[#ece8e2]"
+                  <div
+                    className={`relative flex-1 overflow-hidden ${josefin.className}`}
+                  >
+                    {/* Root panel */}
+                    <motion.nav
+                      animate={{
+                        x: mobilePanel === "shop" ? "-28%" : "0%",
+                        opacity: mobilePanel === "shop" ? 0.35 : 1,
+                      }}
+                      transition={{ duration: PANEL_DURATION, ease: EASE_LUX }}
+                      className="absolute inset-0 overflow-y-auto px-6 pb-10"
+                    >
+                      {MOBILE_NAV_LINKS.map((link, i) => {
+                        if (link.children?.length) {
+                          return (
+                            <motion.button
+                              key={link.label}
+                              type="button"
+                              initial={{ opacity: 0, x: -16 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{
+                                delay: 0.12 + i * 0.05,
+                                duration: 0.45,
+                                ease: EASE_LUX,
+                              }}
+                              onClick={() => setMobilePanel("shop")}
+                              className="flex w-full items-center justify-between py-[1.15rem] text-left text-[13px] tracking-[0.2em] uppercase text-black border-b border-black/10"
+                            >
+                              {link.label}
+                              <span
+                                aria-hidden
+                                className="text-[14px] font-light text-black/50"
+                              >
+                                ›
+                              </span>
+                            </motion.button>
+                          );
+                        }
+
+                        return (
+                          <motion.div
+                            key={link.href}
+                            initial={{ opacity: 0, x: -16 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{
+                              delay: 0.12 + i * 0.05,
+                              duration: 0.45,
+                              ease: EASE_LUX,
+                            }}
+                          >
+                            <Link
+                              href={link.href}
+                              onClick={closeMenu}
+                              className="block py-[1.15rem] text-[13px] tracking-[0.2em] uppercase text-black border-b border-black/10"
+                            >
+                              {link.label}
+                            </Link>
+                          </motion.div>
+                        );
+                      })}
+
+                      <motion.div
+                        initial={{ opacity: 0, x: -16 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{
+                          delay: 0.12 + MOBILE_NAV_LINKS.length * 0.05,
+                          duration: 0.45,
+                          ease: EASE_LUX,
+                        }}
                       >
-                        Cart ({cartCount})
-                      </Link>
+                        <Link
+                          href="/cart"
+                          prefetch={false}
+                          onClick={closeMenu}
+                          className="block py-[1.15rem] text-[13px] tracking-[0.2em] uppercase text-black border-b border-black/10"
+                        >
+                          Cart ({cartCount})
+                        </Link>
+                      </motion.div>
 
                       {!isLoggedIn ? (
-                        <button
+                        <motion.button
                           type="button"
+                          initial={{ opacity: 0, x: -16 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{
+                            delay: 0.18 + MOBILE_NAV_LINKS.length * 0.05,
+                            duration: 0.45,
+                            ease: EASE_LUX,
+                          }}
                           onClick={() => {
                             setLoginOpen(true);
-                            setMenuOpen(false);
+                            closeMenu();
                           }}
-                          className="py-4 text-left text-[13px] tracking-[0.18em] uppercase text-black border-b border-[#ece8e2]"
+                          className="w-full py-[1.15rem] text-left text-[13px] tracking-[0.2em] uppercase text-black border-b border-black/10"
                         >
                           Login
-                        </button>
+                        </motion.button>
                       ) : (
                         <>
                           <Link
                             href="/account"
-                            onClick={() => setMenuOpen(false)}
-                            className="py-4 text-[13px] tracking-[0.18em] uppercase text-black border-b border-[#ece8e2]"
+                            onClick={closeMenu}
+                            className="block py-[1.15rem] text-[13px] tracking-[0.2em] uppercase text-black border-b border-black/10"
                           >
                             My Profile
                           </Link>
                           <button
                             type="button"
                             onClick={handleLogout}
-                            className="py-4 text-left text-[13px] tracking-[0.18em] uppercase text-black border-b border-[#ece8e2]"
+                            className="w-full py-[1.15rem] text-left text-[13px] tracking-[0.2em] uppercase text-black border-b border-black/10"
                           >
                             Logout
                           </button>
                         </>
                       )}
-                    </nav>
-                  </motion.div>
+                    </motion.nav>
+
+                    {/* Shop drill-down panel */}
+                    <AnimatePresence>
+                      {mobilePanel === "shop" && (
+                        <motion.div
+                          key="shop-panel"
+                          initial={{ x: "100%" }}
+                          animate={{ x: 0 }}
+                          exit={{ x: "100%" }}
+                          transition={{
+                            duration: PANEL_DURATION,
+                            ease: EASE_LUX,
+                          }}
+                          className="absolute inset-0 bg-[#f7f6f4] overflow-y-auto px-6 pb-10"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setMobilePanel(null)}
+                            className="flex items-center gap-2 py-[1.15rem] text-[13px] tracking-[0.2em] uppercase text-black border-b border-black/10"
+                          >
+                            <span aria-hidden className="text-[14px] font-light">
+                              ‹
+                            </span>
+                            Shop
+                          </button>
+
+                          {SHOP_CATEGORIES.map((child, i) => (
+                            <motion.div
+                              key={child.href}
+                              initial={{ opacity: 0, x: 24 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{
+                                delay: 0.12 + i * 0.07,
+                                duration: 0.45,
+                                ease: EASE_LUX,
+                              }}
+                            >
+                              <Link
+                                href={child.href}
+                                onClick={closeMenu}
+                                className="block py-[1.15rem] text-[13px] tracking-[0.2em] uppercase text-black border-b border-black/10"
+                              >
+                                {child.label}
+                              </Link>
+                            </motion.div>
+                          ))}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
                 </motion.div>
               </Dialog.Content>
             </Dialog.Portal>

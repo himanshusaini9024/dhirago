@@ -1,22 +1,37 @@
+import Link from "next/link";
+import { buildProductBreadcrumbs } from "../../lib/productBreadcrumbs";
+
 export default function Breadcrumb({ product }) {
-  const crumbs = ["Home", "Catalog", "Outerwear", product?.name || "Product"];
+  const crumbs = buildProductBreadcrumbs(product);
+
   return (
-    <nav className="flex items-center gap-1.5 px-6 py-3 text-xs text-gray-400 flex-wrap">
-      {crumbs.map((crumb, i) => (
-        <span key={i} className="flex items-center gap-1.5">
-          <a
-            href="#"
-            className={
-              i === crumbs.length - 1
-                ? "text-gray-700 font-medium pointer-events-none"
-                : "hover:text-gray-700 transition-colors"
-            }
-          >
-            {crumb}
-          </a>
-          {i < crumbs.length - 1 && <span className="text-gray-300">/</span>}
-        </span>
-      ))}
+    <nav
+      aria-label="Breadcrumb"
+      className="flex flex-wrap items-center justify-start gap-1.5 py-0 text-[11px] tracking-[0.12em] uppercase text-[#8a847a]"
+    >
+      {crumbs.map((crumb, i) => {
+        const isLast = i === crumbs.length - 1 || crumb.current;
+        return (
+          <span key={`${crumb.label}-${i}`} className="flex items-center gap-1.5">
+            {isLast || !crumb.href ? (
+              <span
+                aria-current={isLast ? "page" : undefined}
+                className="max-w-[220px] truncate text-[#2b2620] normal-case tracking-normal md:max-w-[320px]"
+              >
+                {crumb.label}
+              </span>
+            ) : (
+              <Link
+                href={crumb.href}
+                className="transition-colors hover:text-[#2b2620]"
+              >
+                {crumb.label}
+              </Link>
+            )}
+            {!isLast && <span className="text-[#cfc8bc]" aria-hidden>/</span>}
+          </span>
+        );
+      })}
     </nav>
   );
 }

@@ -42,6 +42,7 @@ const ProductItem = ({
     mrp,
     price,
     discount,
+    category,
   });
   const href = slug ? `/product/${slug}` : null;
   const frontSrc = imageList?.[0]?.url
@@ -72,7 +73,7 @@ const ProductItem = ({
                 sizes={imageSizes}
                 quality={70}
                 priority={priority}
-                unoptimized
+                
               />
               {backSrc && (
                 <Image
@@ -83,7 +84,7 @@ const ProductItem = ({
                   height={900}
                   sizes={imageSizes}
                   quality={70}
-                  unoptimized
+                  
                 />
               )}
             </span>
@@ -99,7 +100,7 @@ const ProductItem = ({
               sizes={imageSizes}
               quality={70}
               priority={priority}
-              unoptimized
+              
             />
           </div>
         )}

@@ -441,5 +441,619 @@
         }
       ]
     }
-  ]
+  ],
+  "bygones": [
+    {
+      "id": "21",
+      "name": "Deep indigo shacket",
+      "slug": "deep-indigo-shacket",
+      "sku": "DF202621",
+      "cat_id": 2,
+      "category": "bygones",
+      "price": 14000,
+      "mrp": 14000,
+      "special_price": 14000,
+      "currentPrice": 14000,
+      "discount": 0,
+      "status": "active",
+      "size": "S,M,L,XL",
+      "color": "indigo",
+      "sort_order": 1,
+      "quantityAvailable": null,
+      "image": [
+        {
+          "url": "/ecommerce/Product/Deep-indigo-jacket/desk-deep-indigo-jacket-1.webp?v=1795867633",
+          "url_mobile": null,
+          "alt": "deep-indigo-shacket1",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Deep-indigo-jacket/desk-deep-indigo-jacket-2.webp?v=1795867633",
+          "url_mobile": null,
+          "alt": "deep-indigo-shacket2",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Deep-indigo-jacket/desk-deep-indigo-jacket-3.webp?v=1795867633",
+          "url_mobile": null,
+          "alt": "deep-indigo-shacket3",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Deep-indigo-jacket/desk-deep-indigo-jacket-4.webp?v=1795867633",
+          "url_mobile": null,
+          "alt": "deep-indigo-shacket4",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Deep-indigo-jacket/desk-deep-indigo-jacket-6.webp?v=1795867633",
+          "url_mobile": null,
+          "alt": "deep-indigo-shacket5",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Deep-indigo-jacket/desk-deep-indigo-jacket-5.webp?v=1795867633",
+          "url_mobile": null,
+          "alt": "deep-indigo-shacket6",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        }
+      ]
+    },
+    {
+      "id": "22",
+      "name": "Dark knight indigo shacket",
+      "slug": "dark-knight-indigo-shacket",
+      "sku": "DF202622",
+      "cat_id": 2,
+      "category": "bygones",
+      "price": 14000,
+      "mrp": 14000,
+      "special_price": 14000,
+      "currentPrice": 14000,
+      "discount": 0,
+      "status": "active",
+      "size": "S,M,L,XL",
+      "color": "midnight indigo",
+      "sort_order": 2,
+      "quantityAvailable": null,
+      "image": [
+        {
+          "url": "/ecommerce/Product/Dark-Knight-indigo-jacket/desk-dark-knight-indigo-jacket-1.webp?v=1795856059",
+          "url_mobile": null,
+          "alt": "dark-knight-indigo-shacket1",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Dark-Knight-indigo-jacket/desk-dark-knight-indigo-jacket-8.webp?v=1795856059",
+          "url_mobile": null,
+          "alt": "dark-knight-indigo-shacket2",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Dark-Knight-indigo-jacket/desk-dark-knight-indigo-jacket-2.webp?v=1795856059",
+          "url_mobile": null,
+          "alt": "dark-knight-indigo-shacket3",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Dark-Knight-indigo-jacket/desk-dark-knight-indigo-jacket-3.webp?v=1795856059",
+          "url_mobile": null,
+          "alt": "dark-knight-indigo-shacket4",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Dark-Knight-indigo-jacket/desk-dark-knight-indigo-jacket-4.webp?v=1795856059",
+          "url_mobile": null,
+          "alt": "dark-knight-indigo-shacket5",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Dark-Knight-indigo-jacket/desk-dark-knight-indigo-jacket-5.webp?v=1795856059",
+          "url_mobile": null,
+          "alt": "dark-knight-indigo-shacket6",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Dark-Knight-indigo-jacket/desk-dark-knight-indigo-jacket-6.webp?v=1795856059",
+          "url_mobile": null,
+          "alt": "dark-knight-indigo-shacket7",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Dark-Knight-indigo-jacket/desk-dark-knight-indigo-jacket-7.webp?v=1795856059",
+          "url_mobile": null,
+          "alt": "dark-knight-indigo-shacket8",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        }
+      ]
+    },
+    {
+      "id": "23",
+      "name": "Botanical patchwork and Kantha jacket",
+      "slug": "botanical-patchwork-and-kantha-jacket",
+      "sku": "DF202623",
+      "cat_id": 2,
+      "category": "bygones",
+      "price": 14000,
+      "mrp": 14000,
+      "special_price": 14000,
+      "currentPrice": 14000,
+      "discount": 0,
+      "status": "active",
+      "size": "S,M,L,XL",
+      "color": "indigo",
+      "sort_order": 3,
+      "quantityAvailable": null,
+      "image": [
+        {
+          "url": "/ecommerce/Product/Botanical-patchwork-kantha-jacket/desk-botanical-patchwork-kantha-jacket-1.webp?v=1795856094",
+          "url_mobile": null,
+          "alt": "botanical-patchwork-and-kantha-jacket1",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Botanical-patchwork-kantha-jacket/desk-botanical-patchwork-kantha-jacket-2.webp?v=1795856094",
+          "url_mobile": null,
+          "alt": "botanical-patchwork-and-kantha-jacket2",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Botanical-patchwork-kantha-jacket/desk-botanical-patchwork-kantha-jacket-7.webp?v=1795856094",
+          "url_mobile": null,
+          "alt": "botanical-patchwork-and-kantha-jacket3",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Botanical-patchwork-kantha-jacket/desk-botanical-patchwork-kantha-jacket-3.webp?v=1795856094",
+          "url_mobile": null,
+          "alt": "botanical-patchwork-and-kantha-jacket4",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Botanical-patchwork-kantha-jacket/desk-botanical-patchwork-kantha-jacket-4.webp?v=1795856094",
+          "url_mobile": null,
+          "alt": "botanical-patchwork-and-kantha-jacket5",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Botanical-patchwork-kantha-jacket/desk-botanical-patchwork-kantha-jacket-5.webp?v=1795856094",
+          "url_mobile": null,
+          "alt": "botanical-patchwork-and-kantha-jacket6",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Botanical-patchwork-kantha-jacket/desk-botanical-patchwork-kantha-jacket-6.webp?v=1795856094",
+          "url_mobile": null,
+          "alt": "botanical-patchwork-and-kantha-jacket7",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        }
+      ]
+    },
+    {
+      "id": "24",
+      "name": "Midnight Garden Kantha",
+      "slug": "midnight-garden-kantha",
+      "sku": "DF202624",
+      "cat_id": 2,
+      "category": "bygones",
+      "price": 14000,
+      "mrp": 14000,
+      "special_price": 14000,
+      "currentPrice": 14000,
+      "discount": 0,
+      "status": "active",
+      "size": "S,M,L,XL",
+      "color": "indigo",
+      "sort_order": 4,
+      "quantityAvailable": null,
+      "image": [
+        {
+          "url": "/ecommerce/Product/Midnight-garden-kantha/desk-midnight-garden-kantha-1.webp?v=1795856136",
+          "url_mobile": null,
+          "alt": "midnight-garden-kantha1",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Midnight-garden-kantha/desk-midnight-garden-kantha-2.webp?v=1795856136",
+          "url_mobile": null,
+          "alt": "midnight-garden-kantha2",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Midnight-garden-kantha/desk-midnight-garden-kantha-3.webp?v=1795856136",
+          "url_mobile": null,
+          "alt": "midnight-garden-kantha3",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Midnight-garden-kantha/desk-midnight-garden-kantha-4.webp?v=1795856136",
+          "url_mobile": null,
+          "alt": "midnight-garden-kantha4",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Midnight-garden-kantha/desk-midnight-garden-kantha-5.webp?v=1795856136",
+          "url_mobile": null,
+          "alt": "midnight-garden-kantha5",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Midnight-garden-kantha/desk-midnight-garden-kantha-6.webp?v=1795856136",
+          "url_mobile": null,
+          "alt": "midnight-garden-kantha6",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        }
+      ]
+    },
+    {
+      "id": "25",
+      "name": "Mulberry Stripe Kantha shacket",
+      "slug": "mulberry-stripe-kantha-shacket",
+      "sku": "DF202625",
+      "cat_id": 2,
+      "category": "bygones",
+      "price": 14000,
+      "mrp": 14000,
+      "special_price": 14000,
+      "currentPrice": 14000,
+      "discount": 0,
+      "status": "active",
+      "size": "S,M,L,XL",
+      "color": "mulberry",
+      "sort_order": 5,
+      "quantityAvailable": null,
+      "image": [
+        {
+          "url": "/ecommerce/Product/Mulberry-Stripe-kantha-jacket/desk-mulberry-stripe-kantha-jacket-1.webp?v=1795856174",
+          "url_mobile": null,
+          "alt": "mulberry-stripe-kantha-shacket1",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Mulberry-Stripe-kantha-jacket/desk-mulberry-stripe-kantha-jacket-2.webp?v=1795856174",
+          "url_mobile": null,
+          "alt": "mulberry-stripe-kantha-shacket2",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Mulberry-Stripe-kantha-jacket/desk-mulberry-stripe-kantha-jacket-3.webp?v=1795856174",
+          "url_mobile": null,
+          "alt": "mulberry-stripe-kantha-shacket3",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Mulberry-Stripe-kantha-jacket/desk-mulberry-stripe-kantha-jacket-4.webp?v=1795856174",
+          "url_mobile": null,
+          "alt": "mulberry-stripe-kantha-shacket4",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Mulberry-Stripe-kantha-jacket/desk-mulberry-stripe-kantha-jacket-5.webp?v=1795856174",
+          "url_mobile": null,
+          "alt": "mulberry-stripe-kantha-shacket5",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Mulberry-Stripe-kantha-jacket/desk-mulberry-stripe-kantha-jacket-6.webp?v=1795856174",
+          "url_mobile": null,
+          "alt": "mulberry-stripe-kantha-shacket6",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        }
+      ]
+    },
+    {
+      "id": "26",
+      "name": "Inlay Kantha shacket",
+      "slug": "inlay-kantha-shacket",
+      "sku": "DF202626",
+      "cat_id": 2,
+      "category": "bygones",
+      "price": 14000,
+      "mrp": 14000,
+      "special_price": 14000,
+      "currentPrice": 14000,
+      "discount": 0,
+      "status": "active",
+      "size": "S,M,L,XL",
+      "color": "teal",
+      "sort_order": 6,
+      "quantityAvailable": null,
+      "image": [
+        {
+          "url": "/ecommerce/Product/Inlay-kantha-jacket/desk-inlay-kantha-jacket-1.webp?v=1795856260",
+          "url_mobile": null,
+          "alt": "inlay-kantha-shacket1",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Inlay-kantha-jacket/desk-inlay-kantha-jacket-3.webp?v=1795856260",
+          "url_mobile": null,
+          "alt": "inlay-kantha-shacket2",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Inlay-kantha-jacket/desk-inlay-kantha-jacket-7.webp?v=1795856260",
+          "url_mobile": null,
+          "alt": "inlay-kantha-shacket3",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Inlay-kantha-jacket/desk-inlay-kantha-jacket-8.webp?v=1795856260",
+          "url_mobile": null,
+          "alt": "inlay-kantha-shacket4",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Inlay-kantha-jacket/desk-inlay-kantha-jacket-4.webp?v=1795856260",
+          "url_mobile": null,
+          "alt": "inlay-kantha-shacket5",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Inlay-kantha-jacket/desk-inlay-kantha-jacket-2.webp?v=1795856260",
+          "url_mobile": null,
+          "alt": "inlay-kantha-shacket6",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Inlay-kantha-jacket/desk-inlay-kantha-jacket-6.webp?v=1795856260",
+          "url_mobile": null,
+          "alt": "inlay-kantha-shacket7",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Inlay-kantha-jacket/desk-inlay-kantha-jacket-5.webp?v=1795856260",
+          "url_mobile": null,
+          "alt": "inlay-kantha-shacket8",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        }
+      ]
+    },
+    {
+      "id": "27",
+      "name": "Rosewood Kantha Jacket",
+      "slug": "rosewood-kantha-jacket",
+      "sku": "DF202627",
+      "cat_id": 2,
+      "category": "bygones",
+      "price": 14000,
+      "mrp": 14000,
+      "special_price": 14000,
+      "currentPrice": 14000,
+      "discount": 0,
+      "status": "active",
+      "size": "S,M,L,XL",
+      "color": "rosewood",
+      "sort_order": 7,
+      "quantityAvailable": null,
+      "image": [
+        {
+          "url": "/ecommerce/Product/Rosewood-Kantha-jacket/desk-rosewood-kantha-jacket-1.webp?v=1795856436",
+          "url_mobile": null,
+          "alt": "rosewood-kantha-jacket1",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Rosewood-Kantha-jacket/desk-rosewood-kantha-jacket-2.webp?v=1795856436",
+          "url_mobile": null,
+          "alt": "rosewood-kantha-jacket2",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Rosewood-Kantha-jacket/desk-rosewood-kantha-jacket-3.webp?v=1795856436",
+          "url_mobile": null,
+          "alt": "rosewood-kantha-jacket3",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Rosewood-Kantha-jacket/desk-rosewood-kantha-jacket-4.webp?v=1795856436",
+          "url_mobile": null,
+          "alt": "rosewood-kantha-jacket4",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Rosewood-Kantha-jacket/desk-rosewood-kantha-jacket-5.webp?v=1795856436",
+          "url_mobile": null,
+          "alt": "rosewood-kantha-jacket5",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Rosewood-Kantha-jacket/desk-rosewood-kantha-jacket-9.webp?v=1795856436",
+          "url_mobile": null,
+          "alt": "rosewood-kantha-jacket6",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Rosewood-Kantha-jacket/desk-rosewood-kantha-jacket-7.webp?v=1795856436",
+          "url_mobile": null,
+          "alt": "rosewood-kantha-jacket7",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Rosewood-Kantha-jacket/desk-rosewood-kantha-jacket-8.webp?v=1795856436",
+          "url_mobile": null,
+          "alt": "rosewood-kantha-jacket8",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Rosewood-Kantha-jacket/desk-rosewood-kantha-jacket-6.webp?v=1795856436",
+          "url_mobile": null,
+          "alt": "rosewood-kantha-jacket9",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        }
+      ]
+    },
+    {
+      "id": "28",
+      "name": "Green check kantha jacket",
+      "slug": "green-check-kantha-jacket",
+      "sku": "DF202628",
+      "cat_id": 2,
+      "category": "bygones",
+      "price": 14000,
+      "mrp": 14000,
+      "special_price": 14000,
+      "currentPrice": 14000,
+      "discount": 0,
+      "status": "active",
+      "size": "S,M,L,XL",
+      "color": "moss green",
+      "sort_order": 8,
+      "quantityAvailable": null,
+      "image": [
+        {
+          "url": "/ecommerce/Product/Green-check-kantha-jacket/desk-27.webp?v=1795945358",
+          "url_mobile": null,
+          "alt": "green-check-kantha-jacket1",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Green-check-kantha-jacket/desk-83.webp?v=1795945358",
+          "url_mobile": null,
+          "alt": "green-check-kantha-jacket2",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Green-check-kantha-jacket/desk-28.webp?v=1795945358",
+          "url_mobile": null,
+          "alt": "green-check-kantha-jacket3",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Green-check-kantha-jacket/desk-80.webp?v=1795945358",
+          "url_mobile": null,
+          "alt": "green-check-kantha-jacket4",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Green-check-kantha-jacket/desk-82.webp?v=1795945358",
+          "url_mobile": null,
+          "alt": "green-check-kantha-jacket5",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        },
+        {
+          "url": "/ecommerce/Product/Green-check-kantha-jacket/desk-81.webp?v=1795945358",
+          "url_mobile": null,
+          "alt": "green-check-kantha-jacket6",
+          "type": "Front Image",
+          "sort_order": null,
+          "new_size": false
+        }
+      ]
+    }
+  ],
+  "bygonesCta": {
+    "label": "View all bygones",
+    "href": "/collections/bygones"
+  }
 }

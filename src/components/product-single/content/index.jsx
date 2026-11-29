@@ -206,10 +206,27 @@ export default function Content({ product }) {
     return product?.size_guide || measurements || null;
   }, [product, measurements]);
 
+  const isBygones = useMemo(() => {
+    const cat = String(
+      product?.category || product?.category_slug || product?.category_title || "",
+    ).toLowerCase();
+    if (cat.includes("bygones")) return true;
+    const cats = product?.categories;
+    if (Array.isArray(cats)) {
+      return cats.some((c) =>
+        String(c?.slug || c?.name || c?.title || c || "")
+          .toLowerCase()
+          .includes("bygones"),
+      );
+    }
+    return false;
+  }, [product]);
+
   const hasSizeGuide = useMemo(() => {
+    if (isBygones) return false;
     const dims = sizeGuide?.dimensions;
     return Array.isArray(dims) && dims.some((d) => (d?.name || "").trim());
-  }, [sizeGuide]);
+  }, [sizeGuide, isBygones]);
 
   const addToCart = async () => {
     if (!itemSize) {

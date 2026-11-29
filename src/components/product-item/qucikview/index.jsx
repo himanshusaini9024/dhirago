@@ -303,13 +303,22 @@ const QuickAddModal = ({ product, isOpen, onClose }) => {
                   <p className="text-[12px] font-medium uppercase tracking-[0.14em]">
                     Size:
                   </p>
-                  <Link
-                    href={`/product/${product?.slug}`}
-                    onClick={onClose}
-                    className="text-[12px] text-black/60 underline underline-offset-4 transition hover:text-black"
-                  >
-                    View Size Guide
-                  </Link>
+                  {!String(
+                    product?.category ||
+                      product?.category_slug ||
+                      product?.category_title ||
+                      "",
+                  )
+                    .toLowerCase()
+                    .includes("bygones") && (
+                    <Link
+                      href={`/product/${product?.slug}`}
+                      onClick={onClose}
+                      className="text-[12px] text-black/60 underline underline-offset-4 transition hover:text-black"
+                    >
+                      View Size Guide
+                    </Link>
+                  )}
                 </div>
 
                 <div className="relative">

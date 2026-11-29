@@ -42,6 +42,9 @@ const SPOTLIGHT = [
 export default function HomeNew({ products = [] }) {
   const active = products.filter((p) => p.status !== "inactive");
   const newArrivals = shopCollection.products;
+  const bygonesArrivals = Array.isArray(shopCollection.bygones)
+    ? shopCollection.bygones.filter((p) => p.status !== "inactive")
+    : [];
 
   const indigo = bySlug(active, "soft-lilac-hand-detailed-button-shirt") || active[2];
   const grey = bySlug(active, "natural-grey-hand-embroidered-shirt");
@@ -151,7 +154,10 @@ export default function HomeNew({ products = [] }) {
       <ProductGrid
         title={shopCollection.title}
         products={newArrivals}
+        shirts={newArrivals}
+        bygones={bygonesArrivals}
         cta={shopCollection.cta}
+        bygonesCta={shopCollection.bygonesCta}
         priority
       />
 

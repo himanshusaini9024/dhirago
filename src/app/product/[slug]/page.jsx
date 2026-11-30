@@ -10,10 +10,15 @@ import {
   buildProductBreadcrumbs,
   breadcrumbsToJsonLd,
 } from "../../../lib/productBreadcrumbs";
+import { buildImgProxyUrl } from "../../../lib/buildImgProxyUrl";
+import { resizeRemoteImage } from "../../../lib/resizeRemoteImage";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.dhirago.com";
 const IMG_URL = process.env.NEXT_PUBLIC_IMG_URL || "";
+/** Matches typical mobile LCP width from next/image srcset */
+const LCP_IMAGE_WIDTH = 828;
+const LCP_IMAGE_QUALITY = 75;
 
 function absoluteImageUrl(url) {
   if (!url) return null;
@@ -155,16 +160,29 @@ export default async function ProductPage({ params }) {
   ];
 
   const firstImage = imageUrls[0] || null;
+  const lcpProxyHref = firstImage
+    ? buildImgProxyUrl(firstImage, LCP_IMAGE_WIDTH, LCP_IMAGE_QUALITY)
+    : null;
+
+  // Warm Next data cache during SSR so the browser's first /api/img hit is fast.
+  if (firstImage) {
+    try {
+      await resizeRemoteImage(firstImage, LCP_IMAGE_WIDTH, LCP_IMAGE_QUALITY);
+    } catch (err) {
+      console.error("LCP image warm failed:", err?.message || err);
+    }
+  }
 
   return (
     <>
       <ScrollToTop />
 
-      {firstImage && (
+      {lcpProxyHref && (
         <link
           rel="preload"
           as="image"
-          href={firstImage}
+          type="image/webp"
+          href={lcpProxyHref}
           fetchPriority="high"
         />
       )}

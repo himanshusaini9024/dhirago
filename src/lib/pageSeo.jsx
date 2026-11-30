@@ -5,6 +5,7 @@ import { generateSEO } from "../utils/seo";
 export const SITE_LINKS = [
   { href: "/", label: "Home" },
   { href: "/collections/shirts", label: "Shirts" },
+  { href: "/collections/bygones", label: "Bygones" },
   { href: "/about", label: "About" },
   { href: "/handwork", label: "Handwork" },
   { href: "/timeless", label: "Timeless" },

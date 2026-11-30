@@ -4,11 +4,16 @@ import { generateSEO } from "../utils/seo";
 import { SITE_LINKS } from "../lib/pageSeo";
 import { getCategoryProducts } from "../lib/fetchCategory";
 import { HOME_HERO_VIDEO } from "../lib/sitemap";
+import {
+  brandSchema,
+  organizationSchema,
+  websiteSchema,
+} from "../lib/schema";
 
 export const metadata = generateSEO({
   title: "Dhirago | Premium Men's Shirts Online India — Luxury Menswear",
   description:
-    "Discover Dhirago, a luxury Indian menswear brand offering premium men's shirts crafted with natural fabrics, hand embroidery and timeless design.",
+    "Discover Dhirago, a luxury Indian menswear brand offering premium shirts, jackets, and handcrafted garments with natural fabrics and timeless design.",
   path: "/",
 });
 
@@ -43,16 +48,26 @@ export default async function Home() {
     },
   };
 
+  const siteSchemas = [
+    organizationSchema(),
+    brandSchema(),
+    websiteSchema(),
+    videoObjectLd,
+  ];
+
   return (
     <main>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(videoObjectLd) }}
-      />
+      {siteSchemas.map((schema, i) => (
+        <script
+          key={schema["@id"] || schema["@type"] || i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
       <CrawlSeo
-        h1="Dhirago — Premium Men's Shirts & Luxury Indian Menswear"
+        h1="Dhirago — Luxury Indian Menswear"
         h2="Buy handcrafted menswear online in India"
-        description="Dhirago Fashion is a luxury Indian menswear brand from Udaipur. We craft premium men's shirts with natural fabrics, hand embroidery, block printing, and timeless design."
+        description="Dhirago Fashion is a luxury Indian menswear brand from Udaipur. We craft premium shirts, jackets, and timeless garments with natural fabrics, hand embroidery, block printing, and thoughtful design."
         links={[...SITE_LINKS, ...productLinks]}
       />
       <HomeNew products={products} />

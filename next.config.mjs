@@ -3,6 +3,9 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 const nextConfig = {
   turbopack: {},
   images: {
+    // Vercel Image Optimization returns 402 (OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED)
+    // once the plan quota is hit — serve CDN URLs directly instead.
+    unoptimized: true,
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],

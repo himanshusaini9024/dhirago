@@ -289,23 +289,28 @@ export default function Gallery({ images: rawImages }) {
           onTouchEnd={handleTouchEnd}
           onClick={() => openLightbox(active)}
         >
-          {images.map((img, i) => (
-            <Image
-              key={img.url || i}
-              src={imgSrc(img.url)}
-              alt={img.alt || `Product ${i + 1}`}
-              fill
-              sizes="100vw"
-              quality={75}
-              priority={i === 0}
-              
-              onLoad={() => setLoaded((p) => ({ ...p, [i]: true }))}
-              draggable={false}
-              className={`product-media-img select-none object-cover object-top transition-opacity duration-200 ${
-                i === active ? "opacity-100" : "pointer-events-none opacity-0"
-              }`}
-            />
-          ))}
+          {images.map((img, i) => {
+            // Only mount nearby slides so we don't resize every gallery image on first paint.
+            const nearby = Math.abs(i - active) <= 1;
+            if (!nearby) return null;
+            return (
+              <Image
+                key={img.url || i}
+                src={imgSrc(img.url)}
+                alt={img.alt || `Product ${i + 1}`}
+                fill
+                sizes="100vw"
+                quality={75}
+                priority={i === 0}
+                loading={i === 0 ? "eager" : "lazy"}
+                onLoad={() => setLoaded((p) => ({ ...p, [i]: true }))}
+                draggable={false}
+                className={`product-media-img select-none object-cover object-top transition-opacity duration-200 ${
+                  i === active ? "opacity-100" : "pointer-events-none opacity-0"
+                }`}
+              />
+            );
+          })}
 
           {!loaded[active] && (
             <div
@@ -354,8 +359,8 @@ export default function Gallery({ images: rawImages }) {
                 alt=""
                 fill
                 sizes="64px"
-                quality={75}
-                
+                quality={60}
+                loading="lazy"
                 className="product-media-img object-cover object-top"
               />
             </button>
@@ -383,7 +388,7 @@ export default function Gallery({ images: rawImages }) {
                 sizes={MAIN_SIZES}
                 quality={75}
                 priority={i === 0}
-                
+                loading={i === 0 ? "eager" : "lazy"}
                 onLoad={() => setLoaded((p) => ({ ...p, [i]: true }))}
                 className="product-media-img block h-auto w-full"
                 style={{ display: "block", width: "100%", height: "auto" }}

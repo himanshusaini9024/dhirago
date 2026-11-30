@@ -296,7 +296,7 @@ export default function Gallery({ images: rawImages }) {
               alt={img.alt || `Product ${i + 1}`}
               fill
               sizes="100vw"
-              quality={90}
+              quality={75}
               priority={i === 0}
               
               onLoad={() => setLoaded((p) => ({ ...p, [i]: true }))}
@@ -381,7 +381,7 @@ export default function Gallery({ images: rawImages }) {
                 width={DISPLAY_W}
                 height={DISPLAY_H}
                 sizes={MAIN_SIZES}
-                quality={90}
+                quality={75}
                 priority={i === 0}
                 
                 onLoad={() => setLoaded((p) => ({ ...p, [i]: true }))}

@@ -210,6 +210,8 @@ export default function MeetTheMaker({ portrait, slides = [], href = "/handwork"
                   alt="Dhirago artisan at work"
                   fill
                   sizes="144px"
+                  loading="lazy"
+                  quality={65}
                   className="object-cover"
                 />
               )}

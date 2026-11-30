@@ -32,8 +32,9 @@ export default function ProductCard({ product, priority = false }) {
             alt={product.name}
             fill
             priority={priority}
+            loading={priority ? "eager" : "lazy"}
             sizes="(min-width: 1024px) 24vw, 50vw"
-            quality={75}
+            quality={70}
             className={`pointer-events-none object-cover transition-opacity duration-700 ${
               back
                 ? "[@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0"
@@ -46,8 +47,9 @@ export default function ProductCard({ product, priority = false }) {
             src={back}
             alt=""
             fill
+            loading="lazy"
             sizes="(min-width: 1024px) 24vw, 50vw"
-            quality={75}
+            quality={70}
             className="pointer-events-none object-cover opacity-0 transition-opacity duration-700 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"
           />
         )}

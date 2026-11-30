@@ -1,24 +1,24 @@
-import CinematicHero from "./CinematicHero";
+import dynamic from "next/dynamic";
 import TwoUp from "./TwoUp";
-import Ticker from "./Ticker";
 import IntroStatement from "./IntroStatement";
 import ProductGrid from "./ProductGrid";
-import EditorialBanner from "./EditorialBanner";
-import MeetTheMaker from "./MeetTheMaker";
-import MoodCarousel from "./MoodCarousel";
-import ScriptCampaign from "./ScriptCampaign";
-import Spotlight from "./Spotlight";
-import BrandNote from "./BrandNote";
-import { OrnamentHeading } from "./Ornament";
-import InstagramFeed from "../InstagramFeed";
 import { PAPER_BG, cdn, productImage } from "./theme";
-import ProductsFeatured from "../../components/page-intro/editorialGrid";
-import Hero from "../../components/page-intro/luxury";
 import PageIntro from "../../components/page-intro";
 import Homecontent from "../../components/page-intro/home";
-import Bestsellers from "../../components/page-intro/bestseller";
 import shopCollection from "../../data/shop-our-collection.json";
 import Marqueequoto from "../../components/page-intro/marque";
+
+const MeetTheMaker = dynamic(() => import("./MeetTheMaker"), {
+  ssr: true,
+  loading: () => <div className="min-h-[28rem] w-full bg-[#f6f1e7]" aria-hidden />,
+});
+const ProductsFeatured = dynamic(
+  () => import("../../components/page-intro/editorialGrid"),
+  { ssr: true },
+);
+const InstagramFeed = dynamic(() => import("../InstagramFeed"), {
+  loading: () => null,
+});
 
 const bySlug = (list, slug) => list.find((p) => p.slug === slug);
 export const FESTIVE_SALE_ENABLED =
@@ -66,26 +66,28 @@ export default function HomeNew({ products = [] }) {
       <TwoUp
         panels={[
           {
-            src: "https://images.dhirago.com/ecommerce/Home/homedesk1.jpeg?v=22",
-            srcMobile: "https://images.dhirago.com/ecommerce/Home/homemobile1.jpeg?v=1221122",
+            src: "https://images.dhirago.com/ecommerce/Home/homedesk1.jpeg",
+            srcMobile:
+              "https://images.dhirago.com/ecommerce/Home/homemobile1.jpeg",
             alt: "Dhirago Black Friday sale",
             href: "/collections/shirts",
             width: 1920,
             height: 1080,
-            mobileWidth: 1080,
-            mobileHeight: 1440,
+            mobileWidth: 900,
+            mobileHeight: 1200,
           },
           {
-            src: "https://images.dhirago.com/ecommerce/Home/homedesk2.jpeg?v=22",
-            srcMobile: "https://images.dhirago.com/ecommerce/Home/homemobile2.jpeg?v=1112222",
+            src: "https://images.dhirago.com/ecommerce/Home/homedesk2.jpeg",
+            srcMobile:
+              "https://images.dhirago.com/ecommerce/Home/homemobile2.jpeg",
             alt: indigo?.name || "Dhirago rare moment",
             href: indigo
               ? `/product/${indigo.slug}`
               : "/collections/shirts",
             width: 1920,
             height: 1080,
-            mobileWidth: 1080,
-            mobileHeight: 1440,
+            mobileWidth: 900,
+            mobileHeight: 1200,
           },
         ]}
       />
@@ -158,7 +160,6 @@ export default function HomeNew({ products = [] }) {
         bygones={bygonesArrivals}
         cta={shopCollection.cta}
         bygonesCta={shopCollection.bygonesCta}
-        priority
       />
 
       {/* <EditorialBanner

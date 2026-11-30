@@ -12,6 +12,11 @@ import {
 } from "../../../lib/productBreadcrumbs";
 import { buildImgProxyUrl } from "../../../lib/buildImgProxyUrl";
 import { resizeRemoteImage } from "../../../lib/resizeRemoteImage";
+import {
+  getProductCategory,
+  productPageDescription,
+  productPageTitle,
+} from "../../../lib/schema";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.dhirago.com";
@@ -66,20 +71,9 @@ export async function generateMetadata({ params }) {
     absoluteImageUrl(product.images?.[0]?.url) ||
     "https://images.dhirago.com/ecommerce/dhirago-og.webp";
 
-  const plainDesc = String(
-    product.meta_description || product.description || "",
-  )
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
   return generateSEO({
-    title:
-      product.meta_title ||
-      `${product.name} | Dhirago Men's Shirt`,
-    description:
-      plainDesc.slice(0, 160) ||
-      `Buy ${product.name} online at Dhirago — premium men's shirts and luxury Indian menswear.`,
+    title: productPageTitle(product),
+    description: productPageDescription(product),
     path: `/product/${slug}`,
     image: imageUrl,
     type: "product",
@@ -99,6 +93,7 @@ export default async function ProductPage({ params }) {
     .filter(Boolean);
 
   const { selling, mrp } = resolveProductPrice(product);
+  const { label: categoryLabel } = getProductCategory(product);
 
   const jsonLd = [
     {
@@ -106,13 +101,9 @@ export default async function ProductPage({ params }) {
       "@type": "Product",
       name: product.name,
       image: imageUrls,
-      description:
-        product.meta_description ||
-        String(product.description || product.name)
-          .replace(/<[^>]+>/g, " ")
-          .replace(/\s+/g, " ")
-          .trim(),
+      description: productPageDescription(product),
       sku: product.sku || String(product.id),
+      ...(categoryLabel ? { category: categoryLabel } : {}),
       brand: {
         "@type": "Brand",
         name: "Dhirago",

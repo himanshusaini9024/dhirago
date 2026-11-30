@@ -53,7 +53,9 @@ export function normalizeCategoryPayload(data = {}, slug = "") {
     meta.meta_title ||
     (slug === "shirts"
       ? "Men's Shirts | Buy Premium Shirts Online in India"
-      : `Dhirago ${name} | Buy Online in India`);
+      : slug === "bygones"
+        ? "Bygones | Vintage Kantha Jackets & Shackets | Dhirago"
+        : `Dhirago ${name} | Buy Online in India`);
 
   const metaDescription =
     plainText(data.meta_description || meta.meta_description || "") ||

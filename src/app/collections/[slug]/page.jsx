@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { generateSEO } from "../../../utils/seo";
 import { getCategoryProducts } from "../../../lib/fetchCategory";
 import { SITE_LINKS } from "../../../lib/pageSeo";
+import { collectionPageSchema } from "../../../lib/schema";
 
 const IMG_URL = process.env.NEXT_PUBLIC_IMG_URL || "";
 
@@ -43,13 +44,26 @@ export default async function ProductsPage({ params }) {
   const data = await getCategoryProducts(slug);
   const { products, catbanner, catbanner_mobile, seo, exists } = data;
 
-  // Unknown empty slug → 404. Known category from API (meta/exists) can be empty.
   if (!exists && !products.length) {
     notFound();
   }
 
   const siteUrl =
     process.env.NEXT_PUBLIC_SITE_URL || "https://www.dhirago.com";
+  const collectionName = seo.name || seo.h1 || slug;
+  const schemas = collectionPageSchema({
+    slug,
+    name: collectionName,
+    description: seo.pageDescription || seo.description,
+    url: `${siteUrl}/collections/${slug}`,
+    products,
+    image: absoluteImageUrl(seo.ogImage || catbanner),
+  });
+
+  const crawlLinks = [
+    { href: `/collections/${slug}`, label: collectionName },
+    ...SITE_LINKS.filter((l) => l.href !== `/collections/${slug}`),
+  ];
 
   return (
     <>
@@ -60,37 +74,22 @@ export default async function ProductsPage({ params }) {
       />
 
       <CrawlSeo
-        h1={seo.h1}
         h2={seo.h2}
         description={seo.pageDescription}
-        links={SITE_LINKS}
+        links={crawlLinks}
       />
 
       <section>
         <ProductsContent products={products} slug={slug} />
       </section>
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "CollectionPage",
-            name: seo.h1 || `Dhirago ${seo.name}`,
-            url: `${siteUrl}/collections/${slug}`,
-            description: seo.pageDescription || seo.description,
-            isPartOf: {
-              "@type": "WebSite",
-              name: "Dhirago",
-              url: siteUrl,
-            },
-            about: {
-              "@type": "Brand",
-              name: "Dhirago",
-            },
-          }),
-        }}
-      />
+      {schemas.map((schema, i) => (
+        <script
+          key={schema["@id"] || schema["@type"] || i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
     </>
   );
 }

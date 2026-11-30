@@ -228,6 +228,15 @@ export default function Content({ product }) {
     return Array.isArray(dims) && dims.some((d) => (d?.name || "").trim());
   }, [sizeGuide, isBygones]);
 
+  const sizeOptions = useMemo(() => {
+    if (isBygones) {
+      return productsSizes.filter((type) =>
+        ["m", "l"].includes(String(type.label || "").toLowerCase()),
+      );
+    }
+    return productsSizes;
+  }, [isBygones]);
+
   const addToCart = async () => {
     if (!itemSize) {
       setSizeError("Please select your size");
@@ -678,7 +687,7 @@ export default function Content({ product }) {
               }}
             >
               <option value="">Select Size</option>
-              {productsSizes.map((type) => (
+              {sizeOptions.map((type) => (
                 <option key={type.id} value={type.label.toLowerCase()}>
                   {type.label}
                 </option>
@@ -812,8 +821,16 @@ export default function Content({ product }) {
           <div style={{ paddingTop: "10px" }}>
             <p style={prose}>
               NOTE:
+              {!hasSizeGuide && (
+               <br />
+                 )}
+               {!hasSizeGuide && (
+              <p className="font-medium">-One of a kind- Each jacket in BYGONES is made from vintage Kantha fabric and only one piece of each design is available</p>
+            )}
+            {hasSizeGuide && (
               <br />
-              Garment fabric colour(s) may vary slightly due to photographic
+            )}
+              -Garment fabric colour(s) may vary slightly due to photographic
               lighting sources or your screen settings.
             </p>
           </div>

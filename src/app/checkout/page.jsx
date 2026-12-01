@@ -24,6 +24,7 @@ import {
   newEventId,
 } from "../../lib/facebookPixel";
 import { sendMetaEvent } from "../../lib/meta";
+import { metaContentId } from "../../lib/metaContentId";
 import { pushGaEcommerce } from "../../lib/gaEcommerce";
 import {
   COUPON_APPLY_ENABLED,
@@ -724,13 +725,20 @@ const CheckoutPage = () => {
     const items = cartItems || [];
     const numItems = items.reduce((a, c) => a + (c.quantity || 0), 0);
     const eventID = newEventId("checkout");
+    const contents = items
+      .map((i) => {
+        const id = metaContentId(i);
+        if (!id) return null;
+        return {
+          id,
+          quantity: i.quantity || 1,
+          item_price: Number(i.price) || 0,
+        };
+      })
+      .filter(Boolean);
     const metaData = {
-      content_ids: items.map((i) => String(i.id)),
-      contents: items.map((i) => ({
-        id: String(i.id),
-        quantity: i.quantity || 1,
-        item_price: Number(i.price) || 0,
-      })),
+      content_ids: contents.map((c) => c.id),
+      contents,
       content_type: "product",
       num_items: numItems,
       value: payableTotal,

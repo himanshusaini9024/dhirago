@@ -13,6 +13,7 @@ import MensSizeChart from "../MensSizeChart";
 import { fbEvent, newEventId } from "../../../lib/facebookPixel";
 import { sendMetaEvent } from "../../../lib/meta";
 import { pushGaEcommerce } from "../../../lib/gaEcommerce";
+import { metaContentId } from "../../../lib/metaContentId";
 import { FIRST_ORDER_DISCOUNT_ENABLED } from "../../../lib/firstOrderDiscount";
 import { resolveProductPrice } from "../../../lib/festiveSale";
 const F = "'Josefin Sans', sans-serif";
@@ -115,8 +116,9 @@ export default function Content({ product }) {
 
   useEffect(() => {
     const eventID = newEventId("view");
+    const contentId = metaContentId(product);
     const data = {
-      content_ids: [String(product.id)],
+      content_ids: contentId ? [contentId] : [],
       content_name: product.name,
       content_type: "product",
       value: sellingPrice,
@@ -245,12 +247,22 @@ export default function Content({ product }) {
     setSizeError("");
 
     const eventID = newEventId("atc");
+    const contentId = metaContentId(product);
     const metaData = {
-      content_ids: [String(product.id)],
+      content_ids: contentId ? [contentId] : [],
       content_name: product.name,
       content_type: "product",
       value: sellingPrice,
       currency: "INR",
+      contents: contentId
+        ? [
+            {
+              id: contentId,
+              quantity: 1,
+              item_price: sellingPrice,
+            },
+          ]
+        : [],
     };
     fbEvent("AddToCart", metaData, eventID);
     sendMetaEvent({ event_name: "AddToCart", event_id: eventID, custom_data: metaData });

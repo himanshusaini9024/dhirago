@@ -10,11 +10,23 @@ function toNumber(value) {
 }
 
 function metaContents(items = []) {
-  return (items || []).map((item, index) => ({
-    id: String(item.id || item.product_id || item.sku || index),
-    quantity: toNumber(item.quantity) || 1,
-    item_price: toNumber(item.price ?? item.currentPrice),
-  }));
+  return (items || [])
+    .map((item) => {
+      const sku = String(item.sku || "").trim();
+      const id =
+        sku ||
+        (item.id || item.product_id
+          ? `DF-${item.id || item.product_id}`
+          : "");
+      if (!id) return null;
+      return {
+        // Must match catalogue retailer id (merchant feed g:id = sku).
+        id,
+        quantity: toNumber(item.quantity) || 1,
+        item_price: toNumber(item.price ?? item.currentPrice),
+      };
+    })
+    .filter(Boolean);
 }
 
 /**
@@ -101,6 +113,7 @@ export async function trackPurchase(order) {
     {
       value,
       currency,
+      content_ids: contents.map((c) => c.id),
       contents,
       content_type: "product",
       num_items: numItems,

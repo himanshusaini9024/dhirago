@@ -3,8 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
-// Dedicated hero poster — keep OG share image (dhirago-og.webp) separate for social cards.
-// Cache-bust query is for browsers only; sitemap/schema use the clean CDN URL.
+// Dedicated hero poster — keep OG share image separate for social cards.
 const POSTER = `https://images.dhirago.com/ecommerce/dhirago-og.webp?${process.env.NEXT_PUBLIC_IMAGE_VERSION || ""}`;
 const MOBPOSTER = `https://images.dhirago.com/ecommerce/dhirago-og-512x640.webp?${process.env.NEXT_PUBLIC_IMAGE_VERSION || ""}`;
 const VIDEO = `https://images.dhirago.com/ecommerce/Home/video-1-1.mp4?${process.env.NEXT_PUBLIC_IMAGE_VERSION || ""}`;
@@ -15,7 +14,6 @@ const MD_UP = "(min-width: 768px)";
 const PageIntro = () => {
   const videoRef = useRef(null);
   const [loadVideo, setLoadVideo] = useState(false);
-  // Desktop uses POSTER; mobile uses MOBPOSTER (matches md:aspect swap).
   const [posterSrc, setPosterSrc] = useState(MOBPOSTER);
 
   useEffect(() => {
@@ -27,8 +25,6 @@ const PageIntro = () => {
   }, []);
 
   useEffect(() => {
-    // Don't start the large MP4 until the browser is idle / after first paint.
-    // Mobile LCP should be the poster image, not a 25MB video download.
     let cancelled = false;
     const start = () => {
       if (!cancelled) setLoadVideo(true);
@@ -62,25 +58,20 @@ const PageIntro = () => {
         "
       aria-label="Home intro"
     >
-      {/* CSS swap: mobile MOBPOSTER / desktop POSTER (only mobile gets priority preload) */}
-      <Image
-        src={MOBPOSTER}
-        alt="Dhirago"
-        fill
-        priority
-        fetchPriority="high"
-        sizes="100vw"
-        className="object-cover object-center md:hidden"
-        quality={75}
-      />
-      <Image
-        src={POSTER}
-        alt="Dhirago"
-        fill
-        sizes="100vw"
-        className="object-cover object-center hidden md:block"
-        quality={75}
-      />
+      {/* One poster per viewport — phones never download the desktop file */}
+      <picture className="absolute inset-0 block h-full w-full">
+        <source media="(min-width: 768px)" srcSet={POSTER} />
+        <Image
+          src={MOBPOSTER}
+          alt="Dhirago"
+          fill
+          priority
+          fetchPriority="high"
+          sizes="100vw"
+          quality={75}
+          className="object-cover object-center"
+        />
+      </picture>
 
       {loadVideo && (
         <video
@@ -97,7 +88,6 @@ const PageIntro = () => {
         </video>
       )}
 
-      {/* Crawlable markup: hero video is JS-deferred for LCP, so expose a stable URL for indexers. */}
       <noscript>
         <video
           muted

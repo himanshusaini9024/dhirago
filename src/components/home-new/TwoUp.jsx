@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { buildImgProxyUrl } from "../../lib/buildImgProxyUrl";
 import { serif } from "./theme";
 
 /** Time each slide stays fully visible before auto-advancing */
@@ -12,6 +13,50 @@ const FADE_MS = 900;
 /** Min horizontal drag (px) to count as a slide change */
 const SWIPE_THRESHOLD = 48;
 
+/**
+ * One artboard per viewport via <picture> — phones never download desktop files.
+ */
+function HeroPicture({
+  mobileSrc,
+  desktopSrc,
+  alt,
+  priority = false,
+  position = "object-center",
+  mobileWidth = 900,
+  mobileHeight = 1200,
+  width = 1920,
+  height = 1080,
+}) {
+  const mobile = mobileSrc || desktopSrc;
+  const desktop = desktopSrc || mobileSrc;
+  // <source> bypasses next/image loader — resize via /api/img so phones
+  // never pull the full desktop file and desktop still stays small.
+  const desktopSrcSet = buildImgProxyUrl(desktop, width || 1920, 72);
+
+  return (
+    <picture className="absolute inset-0 block h-full w-full">
+      <source
+        media="(min-width: 768px)"
+        srcSet={desktopSrcSet}
+        width={width}
+        height={height}
+      />
+      <Image
+        src={mobile}
+        alt={alt || "Dhirago collection"}
+        fill
+        priority={priority}
+        fetchPriority={priority ? "high" : "auto"}
+        loading={priority ? "eager" : "lazy"}
+        sizes="100vw"
+        quality={75}
+        draggable={false}
+        className={`pointer-events-none object-cover ${position}`}
+      />
+    </picture>
+  );
+}
+
 export default function TwoUp({ panels = [] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -20,7 +65,7 @@ export default function TwoUp({ panels = [] }) {
     startX: 0,
     startY: 0,
     deltaX: 0,
-    locked: null, // null | "x" | "y"
+    locked: null,
     moved: false,
   });
 
@@ -43,7 +88,6 @@ export default function TwoUp({ panels = [] }) {
 
   const onPointerDown = (e) => {
     if (panels.length <= 1) return;
-    // Desktop: let normal clicks go to the Link. Swipe only for touch/pen.
     if (e.pointerType === "mouse") return;
 
     drag.current = {
@@ -72,7 +116,6 @@ export default function TwoUp({ panels = [] }) {
     if (d.locked === "x") {
       d.deltaX = dx;
       d.moved = Math.abs(dx) > 6;
-      // Prevent the page from scrolling while swiping slides horizontally
       e.preventDefault?.();
     }
   };
@@ -92,16 +135,13 @@ export default function TwoUp({ panels = [] }) {
     }
 
     if (Math.abs(dx) >= SWIPE_THRESHOLD) {
-      // Swipe left → next, swipe right → previous
       goTo(activeIndex + (dx < 0 ? 1 : -1));
     }
 
-    // Brief pause after manual swipe, then resume autoplay
     setTimeout(() => setPaused(false), 400);
   };
 
   const onClickCapture = (e) => {
-    // If the user dragged, don't follow the banner link
     if (drag.current.moved) {
       e.preventDefault();
       e.stopPropagation();
@@ -126,10 +166,10 @@ export default function TwoUp({ panels = [] }) {
         onClickCapture={onClickCapture}
       >
         {panels.map((panel, i) => {
-          const desktopSrc = panel.src;
-          const mobileSrc = panel.srcMobile || panel.src;
-          const position = panel.position || "object-center";
           const isActive = i === activeIndex;
+          // Only mount active + adjacent slides so inactive art is not downloaded.
+          const nearby = Math.abs(i - activeIndex) <= 1 || panels.length <= 2;
+          if (!nearby && !isActive) return null;
 
           return (
             <div
@@ -148,26 +188,16 @@ export default function TwoUp({ panels = [] }) {
                 draggable={false}
                 className="group absolute inset-0 block"
               >
-                <Image
-                  src={mobileSrc}
+                <HeroPicture
+                  mobileSrc={panel.srcMobile || panel.src}
+                  desktopSrc={panel.src}
                   alt={panel.alt || "Dhirago collection"}
-                  fill
                   priority={i === 0}
-                  sizes="100vw"
-                  quality={85}
-                  draggable={false}
-                  className={`pointer-events-none object-cover md:hidden ${position}`}
-                />
-                <Image
-                  src={desktopSrc}
-                  alt=""
-                  fill
-                  priority={i === 0}
-                  sizes="100vw"
-                  quality={85}
-                  draggable={false}
-                  className={`pointer-events-none hidden object-cover md:block ${position}`}
-                  aria-hidden="true"
+                  position={panel.position || "object-center"}
+                  width={panel.width || 1920}
+                  height={panel.height || 1080}
+                  mobileWidth={panel.mobileWidth || 900}
+                  mobileHeight={panel.mobileHeight || 1200}
                 />
 
                 {panel.caption && (

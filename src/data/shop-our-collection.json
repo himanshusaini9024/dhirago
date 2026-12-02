@@ -445,8 +445,8 @@
   "bygones": [
     {
       "id": "21",
-      "name": "Deep indigo jacket",
-      "slug": "deep-indigo-jacket",
+      "name": "Deep Indigo Kantha Jacket",
+      "slug": "deep-indigo-kantha-jacket",
       "sku": "DF202621",
       "cat_id": 2,
       "category": "bygones",
@@ -513,8 +513,8 @@
     },
     {
       "id": "22",
-      "name": "Dark knight indigo jacket",
-      "slug": "dark-knight-indigo-jacket",
+      "name": "Dark Knight Indigo Kantha Jacket",
+      "slug": "dark-knight-indigo-kantha-jacket",
       "sku": "DF202622",
       "cat_id": 2,
       "category": "bygones",

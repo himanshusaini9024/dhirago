@@ -3,10 +3,16 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-hot-toast";
 import { addProduct } from "../../../store/reducers/cart";
 import { openCartDrawer } from "../../../lib/cartDrawer";
 import { resolveProductPrice } from "../../../lib/festiveSale";
+import {
+  getBygonesAddBlockReason,
+  isBygonesProduct,
+} from "../../../lib/bygones";
+import productsSizes from "../../../utils/data/products-sizes";
 
 const BASE_URL = process.env.NEXT_PUBLIC_IMG_URL || "";
 
@@ -75,8 +81,52 @@ function SelectChevron() {
   );
 }
 
+function resolveAvailableSizes(product = {}) {
+  if (Array.isArray(product.variants) && product.variants.length) {
+    return [
+      ...new Set(
+        product.variants
+          .map((v) => String(v?.size || "").trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    ];
+  }
+
+  const raw =
+    product.sizes ??
+    product.size ??
+    (Array.isArray(product.availableSize) ? product.availableSize.join(",") : "");
+
+  if (Array.isArray(raw)) {
+    if (raw.length && typeof raw[0] === "object") {
+      return [
+        ...new Set(
+          raw
+            .map((s) => String(s?.label || s?.size || "").trim().toLowerCase())
+            .filter(Boolean),
+        ),
+      ];
+    }
+    return [
+      ...new Set(
+        raw.map((s) => String(s || "").trim().toLowerCase()).filter(Boolean),
+      ),
+    ];
+  }
+
+  return [
+    ...new Set(
+      String(raw || "")
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ];
+}
+
 const QuickAddModal = ({ product, isOpen, onClose }) => {
   const dispatch = useDispatch();
+  const cartItems = useSelector((state) => state.cart?.cartItems || []);
   const [imgIndex, setImgIndex] = useState(0);
   const [size, setSize] = useState("");
   const [error, setError] = useState("");
@@ -85,7 +135,29 @@ const QuickAddModal = ({ product, isOpen, onClose }) => {
     () => (product?.images || []).filter(Boolean),
     [product?.images],
   );
-  const sizes = product?.sizes || [];
+  const isBygones = useMemo(() => isBygonesProduct(product), [product]);
+  const availableSize = useMemo(
+    () => resolveAvailableSizes(product),
+    [product],
+  );
+  const sizeOptions = useMemo(() => {
+    if (isBygones || availableSize.length) {
+      const fromBackend = availableSize.map((value, index) => ({
+        id: `backend-${value}-${index}`,
+        label: String(value).toUpperCase(),
+        value,
+      }));
+      if (fromBackend.length) return fromBackend;
+    }
+
+    const fallback = Array.isArray(product?.sizes) ? product.sizes : productsSizes;
+    return (fallback || []).map((item, index) => ({
+      id: item.id || `size-${index}`,
+      label: item.label || String(item),
+      value: String(item.label || item).toLowerCase(),
+    }));
+  }, [isBygones, availableSize, product?.sizes]);
+
   const activeImage = images[imgIndex] || images[0];
   const { selling, mrp } = resolveProductPrice(product);
 
@@ -93,8 +165,12 @@ const QuickAddModal = ({ product, isOpen, onClose }) => {
     if (!isOpen) return;
     setImgIndex(0);
     setError("");
-    setSize(sizes[0]?.label || "");
-  }, [isOpen, product?.id, sizes]);
+    if (isBygones && availableSize.length) {
+      setSize(availableSize[0]);
+      return;
+    }
+    setSize(sizeOptions[0]?.value || "");
+  }, [isOpen, product?.id, isBygones, availableSize, sizeOptions]);
 
   useEffect(() => {
     if (imgIndex >= images.length && images.length) setImgIndex(0);
@@ -134,25 +210,35 @@ const QuickAddModal = ({ product, isOpen, onClose }) => {
       return;
     }
 
+    const cartProduct = {
+      id: product.id,
+      name: product.name,
+      sku: product.sku,
+      slug: product.slug,
+      thumb: images[0] || "",
+      price: selling,
+      special_price: selling,
+      currentPrice: selling,
+      mrp: mrp || selling,
+      originalPrice: mrp || selling,
+      discount: product.discount || 0,
+      category: product.category || null,
+      size: size.toLowerCase(),
+      color: product.color,
+    };
+
+    const bygonesBlock = getBygonesAddBlockReason(cartItems, cartProduct, 1);
+    if (bygonesBlock) {
+      toast.error(bygonesBlock);
+      onClose();
+      openCartDrawer();
+      return;
+    }
+
     dispatch(
       addProduct({
         count: 1,
-        product: {
-          id: product.id,
-          name: product.name,
-          sku: product.sku,
-          slug: product.slug,
-          thumb: images[0] || "",
-          price: selling,
-          special_price: selling,
-          currentPrice: selling,
-          mrp: mrp || selling,
-          originalPrice: mrp || selling,
-          discount: product.discount || 0,
-          category: product.category || null,
-          size: size.toLowerCase(),
-          color: product.color,
-        },
+        product: cartProduct,
       }),
     );
     onClose();
@@ -293,9 +379,15 @@ const QuickAddModal = ({ product, isOpen, onClose }) => {
                       : ""}
                   </p>
                 )} */}
-                <p className="mt-6 flex flex-wrap items-baseline gap-2 text-[17px] tracking-[0.01em]"><span>{formatPrice(Math.round(selling))}</span><span className="text-[13px] text-black/40 line-through">{formatPrice(mrp > 0 ? mrp : selling)}</span><span className="text-[12px] text-[#1f8a4c]">{Number(product?.discount) > 0
+                <p className="mt-6 flex flex-wrap items-baseline gap-2 text-[17px] tracking-[0.01em]"><span>{formatPrice(Math.round(selling))}</span>
+                {!isBygones && (
+                  <>
+   <span className="text-[13px] text-black/40 line-through">{formatPrice(mrp > 0 ? mrp : selling)}</span><span className="text-[12px] text-[#1f8a4c]">{Number(product?.discount) > 0
                       ? ` · ${Math.round(Number(product.discount))}% Off`
-                      : ""}</span></p>
+                      : ""}</span>
+                      </>
+                )}
+             </p>
               </div>
 
               <div className="mt-6 md:mt-8">
@@ -303,45 +395,62 @@ const QuickAddModal = ({ product, isOpen, onClose }) => {
                   <p className="text-[12px] font-medium uppercase tracking-[0.14em]">
                     Size:
                   </p>
-                  {!String(
-                    product?.category ||
-                      product?.category_slug ||
-                      product?.category_title ||
-                      "",
-                  )
-                    .toLowerCase()
-                    .includes("bygones") && (
-                    <Link
-                      href={`/product/${product?.slug}`}
-                      onClick={onClose}
-                      className="text-[12px] text-black/60 underline underline-offset-4 transition hover:text-black"
-                    >
-                      View Size Guide
-                    </Link>
-                  )}
+                  <Link
+                    href={`/product/${product?.slug}`}
+                    onClick={onClose}
+                    className="text-[12px] text-black/60 underline underline-offset-4 transition hover:text-black"
+                  >
+                    View Size Guide
+                  </Link>
                 </div>
 
-                <div className="relative">
-                  <select
-                    value={size}
-                    onChange={(e) => {
-                      setSize(e.target.value);
-                      setError("");
-                    }}
-                    aria-label="Select size"
-                    className={`h-11 w-full appearance-none border bg-white px-3 pr-10 text-[13px] text-[#111] outline-none transition focus:border-black ${
-                      error ? "border-[#c0392b]" : "border-[#d0d0d0]"
-                    }`}
-                  >
-                    {!size && <option value="">Select size</option>}
-                    {sizes.map((item) => (
-                      <option key={item.id || item.label} value={item.label}>
-                        {item.label}
-                      </option>
-                    ))}
-                  </select>
-                  <SelectChevron />
-                </div>
+                {isBygones ? (
+                  <div className="flex flex-wrap gap-2">
+                    {sizeOptions.map((type) => {
+                      const selected = size === type.value;
+                      return (
+                        <button
+                          key={type.id}
+                          type="button"
+                          onClick={() => {
+                            setSize(type.value);
+                            setError("");
+                          }}
+                          aria-pressed={selected}
+                          className={`min-w-[44px] rounded-full px-4 py-2 text-[13px] tracking-[0.08em] transition-colors ${
+                            selected
+                              ? "bg-black text-white"
+                              : "border border-[#d5d0c8] bg-white text-[#111] hover:border-black"
+                          }`}
+                        >
+                          {type.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="relative">
+                    <select
+                      value={size}
+                      onChange={(e) => {
+                        setSize(e.target.value);
+                        setError("");
+                      }}
+                      aria-label="Select size"
+                      className={`h-11 w-full appearance-none border bg-white px-3 pr-10 text-[13px] text-[#111] outline-none transition focus:border-black ${
+                        error ? "border-[#c0392b]" : "border-[#d0d0d0]"
+                      }`}
+                    >
+                      {!size && <option value="">Select size</option>}
+                      {sizeOptions.map((item) => (
+                        <option key={item.id || item.label} value={item.value}>
+                          {item.label}
+                        </option>
+                      ))}
+                    </select>
+                    <SelectChevron />
+                  </div>
+                )}
                 {error && (
                   <p className="mt-2 text-xs text-[#9a3f35]">{error}</p>
                 )}

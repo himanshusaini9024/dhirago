@@ -428,6 +428,9 @@ export default function ProductList({ initialProducts, slug }) {
             discount={item.discount}
             images={item.image}
             category={item.category || slug}
+            size={item.size}
+            sizes={item.sizes}
+            variants={item.variants}
             priority={index < cols}
             imageSizes={COL_IMAGE_SIZES[cols] || COL_IMAGE_SIZES[4]}
           />

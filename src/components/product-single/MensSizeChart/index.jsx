@@ -41,18 +41,36 @@ function normalizeSizeGuide(raw) {
   return null;
 }
 
-function collectSizeLabels(dimensions = [], productSizes = "") {
-  const found = new Set();
-  dimensions.forEach((dim) => {
-    Object.keys(dim.sizes || {}).forEach((sz) => found.add(String(sz).toUpperCase()));
-  });
+function parseProductSizeLabels(productSizes) {
+  if (Array.isArray(productSizes)) {
+    return productSizes
+      .map((s) =>
+        String(typeof s === "object" ? s?.label || s?.size || "" : s)
+          .trim()
+          .toUpperCase(),
+      )
+      .filter(Boolean);
+  }
   if (typeof productSizes === "string" && productSizes.trim()) {
-    productSizes
+    return productSizes
       .split(",")
       .map((s) => s.trim().toUpperCase())
-      .filter(Boolean)
-      .forEach((sz) => found.add(sz));
+      .filter(Boolean);
   }
+  return [];
+}
+
+function collectSizeLabels(dimensions = [], productSizes = "") {
+  const fromGuide = new Set();
+  dimensions.forEach((dim) => {
+    Object.keys(dim.sizes || {}).forEach((sz) =>
+      fromGuide.add(String(sz).toUpperCase()),
+    );
+  });
+
+  // When product sizes are known (e.g. Bygones only has M), show only those columns.
+  const productOnly = parseProductSizeLabels(productSizes);
+  const found = new Set(productOnly.length ? productOnly : fromGuide);
 
   const ordered = SIZE_ORDER.filter((sz) => found.has(sz));
   const extras = [...found]

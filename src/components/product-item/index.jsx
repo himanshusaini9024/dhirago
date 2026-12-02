@@ -24,6 +24,9 @@ const ProductItem = ({
   mrp,
   discount,
   category,
+  size,
+  sizes,
+  variants,
   hideQuickAdd = false,
   priority = false,
   imageSizes = GRID_IMAGE_SIZES,
@@ -165,7 +168,9 @@ const ProductItem = ({
           price: listMrp,
           discount: off,
           category,
-          sizes: productsSizes,
+          size,
+          sizes: sizes ?? size ?? productsSizes,
+          variants,
         }}
         isOpen={openModal}
         onClose={() => setOpenModal(false)}

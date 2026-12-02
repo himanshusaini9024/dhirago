@@ -7,9 +7,15 @@ import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Josefin_Sans } from "next/font/google";
 import LoginPopup from "../loginpopup";
+import { toast } from "react-hot-toast";
 import { removeProduct, setCount } from "../../store/reducers/cart";
 import { formatINR, getItemSellingPrice, summarizeCart } from "../../lib/cartPricing";
 import { CART_DRAWER_EVENT } from "../../lib/cartDrawer";
+import {
+  BYGONES_LIMIT_MESSAGE,
+  BYGONES_MAX_QTY,
+  isBygonesProduct,
+} from "../../lib/bygones";
 
 const josefin = Josefin_Sans({ subsets: ["latin"], weight: ["300", "400", "500"] });
 
@@ -57,9 +63,21 @@ export default function CartDrawer() {
   }, [open]);
 
   const updateQty = (item, quantity) => {
-    const key = { id: item.id, color: item.color, size: item.size };
-    if (quantity <= 0) dispatch(removeProduct(key));
-    else dispatch(setCount({ product: key, quantity }));
+    const key = {
+      id: item.id,
+      color: item.color,
+      size: item.size,
+      category: item.category,
+    };
+    if (quantity <= 0) {
+      dispatch(removeProduct(key));
+      return;
+    }
+    if (isBygonesProduct(item) && quantity > BYGONES_MAX_QTY) {
+      toast.error(BYGONES_LIMIT_MESSAGE);
+      return;
+    }
+    dispatch(setCount({ product: key, quantity }));
   };
 
   const goToBag = () => {
@@ -167,8 +185,12 @@ export default function CartDrawer() {
                                 <button
                                   type="button"
                                   aria-label="Increase quantity"
+                                  disabled={
+                                    isBygonesProduct(item) &&
+                                    (Number(item.quantity) || 1) >= BYGONES_MAX_QTY
+                                  }
                                   onClick={() => updateQty(item, (Number(item.quantity) || 1) + 1)}
-                                  className="h-7 w-7 transition-colors hover:bg-[#efece6]"
+                                  className="h-7 w-7 transition-colors hover:bg-[#efece6] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
                                 >
                                   +
                                 </button>

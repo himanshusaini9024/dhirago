@@ -16,6 +16,12 @@ import { pushGaEcommerce } from "../../../lib/gaEcommerce";
 import { metaContentId } from "../../../lib/metaContentId";
 import { FIRST_ORDER_DISCOUNT_ENABLED } from "../../../lib/firstOrderDiscount";
 import { resolveProductPrice } from "../../../lib/festiveSale";
+import {
+  BYGONES_LIMIT_MESSAGE,
+  getBygonesAddBlockReason,
+  isBygonesProduct,
+} from "../../../lib/bygones";
+import { toast } from "react-hot-toast";
 const F = "'Josefin Sans', sans-serif";
 
 function useIsMobile() {
@@ -173,17 +179,45 @@ export default function Content({ product }) {
     setOpenAccordion((prev) => (prev === key ? null : key));
 
   const variants = useMemo(() => {
-    const sizes = product.sizes?.split(",") || [];
-    const colors = product.colors?.split(",") || [];
+    // Prefer explicit variants from API when present
+    if (Array.isArray(product.variants) && product.variants.length) {
+      return product.variants
+        .map((v) => ({
+          color: String(v.color || product.colors || "default")
+            .trim()
+            .toLowerCase(),
+          size: String(v.size || "")
+            .trim()
+            .toLowerCase(),
+          price: v.price ?? product.price,
+          stock: v.stock ?? product.quantityAvailable,
+        }))
+        .filter((v) => v.size);
+    }
+
+    const sizes = String(product.sizes || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const colors = String(product.colors || "default")
+      .split(",")
+      .map((c) => c.trim())
+      .filter(Boolean);
+
     return colors.flatMap((c) =>
       sizes.map((s) => ({
-        color: c.trim().toLowerCase(),
-        size: s.trim().toLowerCase(),
+        color: c.toLowerCase(),
+        size: s.toLowerCase(),
         price: product.price,
         stock: product.quantityAvailable,
       })),
     );
   }, [product]);
+
+  const availableSize = useMemo(
+    () => [...new Set(variants.map((v) => v.size).filter(Boolean))],
+    [variants],
+  );
 
   const availableColors = [...new Set(variants.map((v) => v.color))];
   useEffect(() => {
@@ -208,36 +242,40 @@ export default function Content({ product }) {
     return product?.size_guide || measurements || null;
   }, [product, measurements]);
 
-  const isBygones = useMemo(() => {
-    const cat = String(
-      product?.category || product?.category_slug || product?.category_title || "",
-    ).toLowerCase();
-    if (cat.includes("bygones")) return true;
-    const cats = product?.categories;
-    if (Array.isArray(cats)) {
-      return cats.some((c) =>
-        String(c?.slug || c?.name || c?.title || c || "")
-          .toLowerCase()
-          .includes("bygones"),
-      );
-    }
-    return false;
-  }, [product]);
+  const isBygones = useMemo(() => isBygonesProduct(product), [product]);
+  const cartItems = useSelector((s) => s.cart?.cartItems || []);
 
   const hasSizeGuide = useMemo(() => {
-    if (isBygones) return false;
     const dims = sizeGuide?.dimensions;
     return Array.isArray(dims) && dims.some((d) => (d?.name || "").trim());
-  }, [sizeGuide, isBygones]);
+  }, [sizeGuide]);
+
+  // Size guide columns: only this product's available sizes (e.g. Bygones M only).
+  const sizeGuideProductSizes = useMemo(() => {
+    if (availableSize.length) return availableSize.map((s) => String(s).toUpperCase()).join(",");
+    return product?.sizes || product?.size || "";
+  }, [availableSize, product?.sizes, product?.size]);
 
   const sizeOptions = useMemo(() => {
-    if (isBygones) {
-      return productsSizes.filter((type) =>
-        ["m", "l"].includes(String(type.label || "").toLowerCase()),
-      );
+    // Bygones (and any backend-sized product): use sizes from API variants
+    if (isBygones || availableSize.length) {
+      const fromBackend = availableSize.map((size, index) => ({
+        id: `backend-${size}-${index}`,
+        label: String(size).toUpperCase(),
+      }));
+      if (fromBackend.length) return fromBackend;
     }
     return productsSizes;
-  }, [isBygones]);
+  }, [isBygones, availableSize]);
+
+  // Bygones: auto-select first available backend size for add to cart
+  useEffect(() => {
+    if (!isBygones) return;
+    if (itemSize) return;
+    if (!availableSize.length) return;
+    setItemSize(availableSize[0]);
+    setSizeError("");
+  }, [isBygones, availableSize, itemSize]);
 
   const addToCart = async () => {
     if (!itemSize) {
@@ -245,6 +283,30 @@ export default function Content({ product }) {
       return;
     }
     setSizeError("");
+
+    const cartProduct = {
+      id: product.id,
+      name: product.name,
+      sku: product.sku,
+      thumb: product.images?.[0] || "",
+      price: sellingPrice,
+      mrp: basePrice,
+      originalPrice: basePrice,
+      special_price: sellingPrice,
+      currentPrice: sellingPrice,
+      discount: discountPercent,
+      slug: product.slug,
+      category: product.category || null,
+      color: color.toLowerCase(),
+      size: itemSize.toLowerCase(),
+    };
+
+    const bygonesBlock = getBygonesAddBlockReason(cartItems, cartProduct, 1);
+    if (bygonesBlock) {
+      toast.error(bygonesBlock);
+      openCartDrawer();
+      return;
+    }
 
     const eventID = newEventId("atc");
     const contentId = metaContentId(product);
@@ -284,22 +346,7 @@ export default function Content({ product }) {
     dispatch(
       addProduct({
         count: 1,
-        product: {
-          id: product.id,
-          name: product.name,
-          sku: product.sku,
-          thumb: product.images?.[0] || "",
-          price: sellingPrice,
-          mrp: basePrice,
-          originalPrice: basePrice,
-          special_price: sellingPrice,
-          currentPrice: sellingPrice,
-          discount: discountPercent,
-          slug: product.slug,
-          category: product.category || null,
-          color: color.toLowerCase(),
-          size: itemSize.toLowerCase(),
-        },
+        product: cartProduct,
       }),
     );
     openCartDrawer();
@@ -673,52 +720,80 @@ export default function Content({ product }) {
             )}
           </div>
 
-          <div style={{ position: "relative" }}>
-            <select
-              value={itemSize}
-              onChange={(e) => {
-                setItemSize(e.target.value);
-                setSizeError("");
-              }}
-              style={{
-                width: "100%",
-                height: "40px",
-                border: sizeError ? "1px solid #c0392b" : "1px solid #d5d0c8",
-                padding: "0 32px 0 10px",
-                fontSize: "13px",
-                color: "#111",
-                fontFamily: F,
-                fontWeight: 300,
-                background: "#fff",
-                appearance: "none",
-                WebkitAppearance: "none",
-                cursor: "pointer",
-                outline: "none",
-                letterSpacing: "0.06em",
-                borderRadius: 0,
-              }}
-            >
-              <option value="">Select Size</option>
-              {sizeOptions.map((type) => (
-                <option key={type.id} value={type.label.toLowerCase()}>
-                  {type.label}
-                </option>
-              ))}
-            </select>
-            <div
-              style={{
-                position: "absolute",
-                right: "10px",
-                top: "50%",
-                transform: "translateY(-50%)",
-                pointerEvents: "none",
-                fontSize: "10px",
-                color: "#999",
-              }}
-            >
-              ▾
+          {isBygones ? (
+            <div className="flex flex-wrap gap-2">
+              {sizeOptions.map((type) => {
+                const value = String(type.label || "").toLowerCase();
+                const selected = itemSize === value;
+                return (
+                  <button
+                    key={type.id}
+                    type="button"
+                    onClick={() => {
+                      setItemSize(value);
+                      setSizeError("");
+                    }}
+                    aria-pressed={selected}
+                    className={`min-w-[44px] rounded-full px-4 py-2 text-[13px] tracking-[0.08em] transition-colors ${
+                      selected
+                        ? "bg-black text-white"
+                        : "border border-[#d5d0c8] bg-white text-[#111] hover:border-black"
+                    }`}
+                    style={{ fontFamily: F }}
+                  >
+                    {type.label}
+                  </button>
+                );
+              })}
             </div>
-          </div>
+          ) : (
+            <div style={{ position: "relative" }}>
+              <select
+                value={itemSize}
+                onChange={(e) => {
+                  setItemSize(e.target.value);
+                  setSizeError("");
+                }}
+                style={{
+                  width: "100%",
+                  height: "40px",
+                  border: sizeError ? "1px solid #c0392b" : "1px solid #d5d0c8",
+                  padding: "0 32px 0 10px",
+                  fontSize: "13px",
+                  color: "#111",
+                  fontFamily: F,
+                  fontWeight: 300,
+                  background: "#fff",
+                  appearance: "none",
+                  WebkitAppearance: "none",
+                  cursor: "pointer",
+                  outline: "none",
+                  letterSpacing: "0.06em",
+                  borderRadius: 0,
+                }}
+              >
+                <option value="">Select Size</option>
+                {sizeOptions.map((type) => (
+                  <option key={type.id} value={type.label.toLowerCase()}>
+                    {type.label}
+                  </option>
+                ))}
+              </select>
+              <div
+                style={{
+                  position: "absolute",
+                  right: "10px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  pointerEvents: "none",
+                  fontSize: "10px",
+                  color: "#999",
+                }}
+              >
+                ▾
+              </div>
+            </div>
+          )}
           {sizeError && (
             <p
               style={{
@@ -833,15 +908,13 @@ export default function Content({ product }) {
           <div style={{ paddingTop: "10px" }}>
             <p style={prose}>
               NOTE:
-              {!hasSizeGuide && (
-               <br />
-                 )}
-               {!hasSizeGuide && (
-              <p className="font-medium">-One of a kind- Each jacket in BYGONES is made from vintage Kantha fabric and only one piece of each design is available</p>
-            )}
-            {hasSizeGuide && (
               <br />
-            )}
+              {isBygones && (
+                <p className="font-medium">
+                  -One of a kind- Each jacket in BYGONES is made from vintage
+                  Kantha fabric and only one piece of each design is available
+                </p>
+              )}
               -Garment fabric colour(s) may vary slightly due to photographic
               lighting sources or your screen settings.
             </p>
@@ -944,7 +1017,7 @@ md:rounded-none
               <MensSizeChart
                 sizeGuide={sizeGuide}
                 productName={product?.name}
-                productSizes={product?.sizes}
+                productSizes={sizeGuideProductSizes}
               />
             </motion.div>
           </motion.div>

@@ -2,12 +2,18 @@
 
 import Link from "next/link";
 import { useDispatch } from "react-redux";
+import { toast } from "react-hot-toast";
 import { removeProduct, setCount } from "../../../store/reducers/cart";
 import {
   formatINR as defaultFormatINR,
   getItemMrp,
   getItemSellingPrice,
 } from "../../../lib/cartPricing";
+import {
+  BYGONES_LIMIT_MESSAGE,
+  BYGONES_MAX_QTY,
+  isBygonesProduct,
+} from "../../../lib/bygones";
 
 const baseURL = process.env.NEXT_PUBLIC_IMG_URL;
 
@@ -39,9 +45,11 @@ export default function Item({
   originalPrice,
   special_price,
   currentPrice,
+  category,
   formatINR,
 }) {
   const dispatch = useDispatch();
+  const bygones = isBygonesProduct({ category, id, name });
 
   const updateQty = (newQty) => {
     if (newQty <= 0) {
@@ -49,9 +57,14 @@ export default function Item({
       return;
     }
 
+    if (bygones && newQty > BYGONES_MAX_QTY) {
+      toast.error(BYGONES_LIMIT_MESSAGE);
+      return;
+    }
+
     dispatch(
       setCount({
-        product: { id, color, size },
+        product: { id, color, size, category },
         quantity: newQty,
       }),
     );
@@ -118,7 +131,8 @@ export default function Item({
               <button
                 type="button"
                 onClick={() => updateQty(quantity + 1)}
-                className="w-9 h-9 text-[16px] text-[#333]"
+                disabled={bygones && quantity >= BYGONES_MAX_QTY}
+                className="w-9 h-9 text-[16px] text-[#333] disabled:cursor-not-allowed disabled:opacity-30"
                 aria-label="Increase quantity"
               >
                 +
@@ -188,7 +202,8 @@ export default function Item({
             <button
               type="button"
               onClick={() => updateQty(quantity + 1)}
-              className="w-10 h-9 text-[16px] text-[#333] hover:bg-[#f7f7f7]"
+              disabled={bygones && quantity >= BYGONES_MAX_QTY}
+              className="w-10 h-9 text-[16px] text-[#333] hover:bg-[#f7f7f7] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
               aria-label="Increase quantity"
             >
               +

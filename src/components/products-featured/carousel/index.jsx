@@ -61,6 +61,10 @@ const ProductsCarousel = ({ products }) => {
               discount={item.discount}
               currentPrice={item.currentPrice ?? item.special_price}
               images={item.images}
+              category={item.category}
+              size={item.size}
+              sizes={item.sizes}
+              variants={item.variants}
             />
           </SwiperSlide>
         ))}

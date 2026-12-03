@@ -8,7 +8,9 @@ import ProductItem from "../../product-item";
 
 const josefin = Josefin_Sans({
   subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+  adjustFontFallback: true,
 });
 
 // A restrained editorial serif, used only for the handful of moments that
@@ -292,7 +294,7 @@ export default function ProductList({ initialProducts, slug }) {
         ref={barRef}
         className={`z-40 grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3 bg-[#f7f7f5] px-4 md:px-10 py-3 border-y border-black/10 ${
           barFixed
-            ? "fixed left-0 right-0 top-[100px] lg:top-[150px]"
+            ? "fixed left-0 right-0 top-[calc(36px+56px)] lg:top-[calc(36px+64px+36px)]"
             : "relative"
         }`}
       >
@@ -407,12 +409,8 @@ export default function ProductList({ initialProducts, slug }) {
 
       {/* ── PRODUCT GRID ───────────────────────────────────── */}
       <div
-        className="grid grid-cols-2 gap-3 px-2 py-0 transition-[gap] duration-300 md:gap-8 md:px-12 md:py-6 lg:gap-10"
-        style={
-          isDesktop
-            ? { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }
-            : undefined
-        }
+        className="grid grid-cols-2 gap-3 px-2 py-0 transition-[gap] duration-300 md:gap-8 md:px-12 md:py-6 lg:gap-10 md:[grid-template-columns:repeat(var(--cols),minmax(0,1fr))]"
+        style={{ ["--cols"]: cols }}
       >
         {filteredProducts.map((item, index) => (
           <ProductItem

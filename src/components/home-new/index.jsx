@@ -14,10 +14,29 @@ const MeetTheMaker = dynamic(() => import("./MeetTheMaker"), {
 });
 const ProductsFeatured = dynamic(
   () => import("../../components/page-intro/editorialGrid"),
-  { ssr: true },
+  {
+    ssr: true,
+    loading: () => (
+      <div
+        className="aspect-[3/4] md:aspect-[16/9] w-full bg-[#ece8e2] md:px-10 md:pt-10"
+        aria-hidden
+      />
+    ),
+  },
 );
 const InstagramFeed = dynamic(() => import("../InstagramFeed"), {
-  loading: () => null,
+  loading: () => (
+    <section className="w-full pt-14 md:pt-20 pb-16 md:pb-24" aria-hidden>
+      <div className="max-w-[1820px] mx-auto px-3 sm:px-5 md:px-8">
+        <div className="w-36 h-4 bg-[#ece8e2] animate-pulse mx-auto mb-10" />
+        <div className="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-6 gap-[2px] sm:gap-1">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <div key={i} className="aspect-square bg-[#ece8e2] animate-pulse" />
+          ))}
+        </div>
+      </div>
+    </section>
+  ),
 });
 
 const bySlug = (list, slug) => list.find((p) => p.slug === slug);

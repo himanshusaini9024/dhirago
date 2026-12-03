@@ -181,7 +181,15 @@ export default function InstagramFeed({
   }, [activeIndex, closePost, goPost, goSlide, slides.length]);
 
   if (loading) return <InstagramSkeleton className={className} />;
-  if (!visiblePosts.length) return null;
+  // Keep reserved space so an empty feed does not collapse and shift the footer (CLS).
+  if (!visiblePosts.length) {
+    return (
+      <section
+        className={`w-full min-h-[12rem] pt-14 md:pt-20 pb-16 md:pb-24 ${className}`}
+        aria-hidden
+      />
+    );
+  }
 
   return (
     <section className={`w-full pt-14 md:pt-20 ${className}`}>

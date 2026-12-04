@@ -50,7 +50,7 @@ export function organizationSchema() {
     url: `${SITE_URL}/`,
     logo: {
       "@type": "ImageObject",
-      url: "https://images.dhirago.com/ecommerce/logo/logo.jpg",
+      url: `${SITE_URL}/android-chrome-512x512.png`,
     },
     image: "https://images.dhirago.com/ecommerce/dhirago-og.webp",
     description:
@@ -87,7 +87,7 @@ export function brandSchema() {
     name: "Dhirago",
     alternateName: ["Dhirago Menswear", "Dhirago Fashion"],
     url: `${SITE_URL}/`,
-    logo: "https://images.dhirago.com/ecommerce/logo/logo.jpg",
+    logo: `${SITE_URL}/android-chrome-512x512.png`,
     description:
       "Dhirago — luxury Indian menswear rooted in craft, natural textiles, and timeless design.",
   };

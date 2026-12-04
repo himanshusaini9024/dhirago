@@ -1,6 +1,6 @@
 /* Native Web Push — works with tab closed / app in background / lock screen (supported devices) */
 
-const DEFAULT_ICON = "https://images.dhirago.com/ecommerce/logo/logo.jpg";
+const DEFAULT_ICON = "/android-chrome-192x192.png";
 const DEFAULT_URL = "https://dhirago.com";
 
 self.addEventListener("install", (event) => {

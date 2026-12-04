@@ -1,6 +1,8 @@
 import CrawlSeo from "../components/seo/CrawlSeo";
 import { generateSEO } from "../utils/seo";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
 /** Shared internal links so public pages are never crawl dead-ends */
 export const SITE_LINKS = [
   { href: "/", label: "Home" },
@@ -16,6 +18,7 @@ export const SITE_LINKS = [
   { href: "/sitemap", label: "Sitemap" },
 ];
 
+/** Fallback defaults when API is unavailable */
 export const PAGE_SEO = {
   about: {
     title: "About Dhirago | Luxury Indian Menswear Brand from Udaipur",
@@ -164,10 +167,62 @@ export const PAGE_SEO = {
       links: SITE_LINKS,
     },
   },
+  home: {
+    title: "Dhirago | Luxury Indian Menswear",
+    description:
+      "Discover Dhirago, a luxury Indian menswear brand offering premium shirts, jackets, and handcrafted garments with natural fabrics and timeless design.",
+    path: "/",
+    crawl: {
+      description:
+        "Dhirago Fashion is a luxury Indian menswear brand from Udaipur. We craft premium shirts, jackets, and timeless garments with natural fabrics, hand embroidery, block printing, and thoughtful design.",
+      links: SITE_LINKS,
+    },
+  },
 };
 
-export function pageMetadata(key) {
-  const page = PAGE_SEO[key];
+function fallbackPage(key) {
+  return PAGE_SEO[key] || null;
+}
+
+function mergePage(key, apiData) {
+  const fallback = fallbackPage(key);
+  if (!apiData && !fallback) return null;
+
+  return {
+    title: apiData?.meta_title || fallback?.title || "Dhirago",
+    description:
+      apiData?.meta_description || fallback?.description || "Dhirago menswear",
+    path: apiData?.path || fallback?.path || "/",
+    crawl: {
+      ...(fallback?.crawl || {}),
+      ...(apiData?.h1 ? { h1: apiData.h1 } : {}),
+      ...(apiData?.h2 ? { h2: apiData.h2 } : {}),
+      ...(apiData?.crawl_description
+        ? { description: apiData.crawl_description }
+        : {}),
+      links: SITE_LINKS,
+    },
+  };
+}
+
+export async function fetchPageSeo(key) {
+  const fallback = fallbackPage(key);
+  if (!API_URL) return fallback;
+
+  try {
+    const res = await fetch(`${API_URL}/api/page-seo/${encodeURIComponent(key)}`, {
+      next: { tags: ["page-seo", `page-seo-${key}`], revalidate: 300 },
+    });
+    if (!res.ok) return fallback;
+    const data = await res.json();
+    return mergePage(key, data);
+  } catch {
+    return fallback;
+  }
+}
+
+export async function pageMetadata(key) {
+  const page = await fetchPageSeo(key);
   if (!page) return generateSEO({ title: "Dhirago", path: "/" });
   return generateSEO({
     title: page.title,
@@ -176,8 +231,8 @@ export function pageMetadata(key) {
   });
 }
 
-export function PageCrawlSeo({ pageKey }) {
-  const page = PAGE_SEO[pageKey];
+export async function PageCrawlSeo({ pageKey }) {
+  const page = await fetchPageSeo(pageKey);
   if (!page?.crawl) return null;
   return <CrawlSeo {...page.crawl} />;
 }

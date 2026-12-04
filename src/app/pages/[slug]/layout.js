@@ -1,6 +1,8 @@
 import { pageMetadata, PageCrawlSeo } from "../../../lib/pageSeo";
 
-export const metadata = pageMetadata("betterMaterials");
+export async function generateMetadata() {
+  return pageMetadata("betterMaterials");
+}
 
 export default function CmsPageLayout({ children }) {
   return (

@@ -167,17 +167,6 @@ export const PAGE_SEO = {
       links: SITE_LINKS,
     },
   },
-  home: {
-    title: "Dhirago | Luxury Indian Menswear",
-    description:
-      "Discover Dhirago, a luxury Indian menswear brand offering premium shirts, jackets, and handcrafted garments with natural fabrics and timeless design.",
-    path: "/",
-    crawl: {
-      description:
-        "Dhirago Fashion is a luxury Indian menswear brand from Udaipur. We craft premium shirts, jackets, and timeless garments with natural fabrics, hand embroidery, block printing, and thoughtful design.",
-      links: SITE_LINKS,
-    },
-  },
 };
 
 function fallbackPage(key) {

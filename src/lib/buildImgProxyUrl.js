@@ -1,7 +1,16 @@
-/** Shared URL builder for the sharp image proxy (server + client). */
-export function buildImgProxyUrl(src, width = 800, quality = 75) {
+/**
+ * Image URL helper.
+ *
+ * Previously routed every remote image through `/api/img` (Sharp on a
+ * Node serverless function). That burned Fluid Active CPU and paused the
+ * Vercel deployment. We now serve CDN URLs directly.
+ *
+ * `/api/img` remains available for legacy/cached links only.
+ */
+export function buildImgProxyUrl(src, _width = 800, _quality = 75) {
   if (!src) return src;
 
+  // Already proxied / local / data URLs — leave alone
   if (src.startsWith("/api/img")) return src;
   if (src.startsWith("/images/") || src.startsWith("/icons/")) return src;
   if (src.startsWith("data:") || src.startsWith("blob:")) return src;
@@ -13,11 +22,6 @@ export function buildImgProxyUrl(src, width = 800, quality = 75) {
     return src;
   }
 
-  const params = new URLSearchParams({
-    url: src,
-    w: String(width || 800),
-    q: String(quality || 75),
-  });
-
-  return `/api/img?${params.toString()}`;
+  if (src.startsWith("//")) return `https:${src}`;
+  return src;
 }

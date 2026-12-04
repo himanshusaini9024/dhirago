@@ -1,6 +1,8 @@
 import { pageMetadata, PageCrawlSeo } from "../../lib/pageSeo";
 
-export const metadata = pageMetadata("productCare");
+export async function generateMetadata() {
+  return pageMetadata("productCare");
+}
 
 export default function ProductCareLayout({ children }) {
   return (

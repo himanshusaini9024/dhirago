@@ -1,7 +1,6 @@
 import CrawlSeo from "../components/seo/CrawlSeo";
 import HomeNew from "../components/home-new";
-import { generateSEO } from "../utils/seo";
-import { SITE_LINKS } from "../lib/pageSeo";
+import { SITE_LINKS, pageMetadata } from "../lib/pageSeo";
 import { getCategoryProducts } from "../lib/fetchCategory";
 import { HOME_HERO_VIDEO } from "../lib/sitemap";
 import {
@@ -10,12 +9,9 @@ import {
   websiteSchema,
 } from "../lib/schema";
 
-export const metadata = generateSEO({
-  title: "Dhirago | Premium Men's Shirts Online India — Luxury Menswear",
-  description:
-    "Discover Dhirago, a luxury Indian menswear brand offering premium shirts, jackets, and handcrafted garments with natural fabrics and timeless design.",
-  path: "/",
-});
+export async function generateMetadata() {
+  return pageMetadata("home");
+}
 
 export default async function Home() {
   const data = await getCategoryProducts("shirts");

@@ -16,6 +16,7 @@ export async function POST(request) {
     }
 
     const tags = Array.isArray(body?.tags) ? body.tags : [];
+    const paths = Array.isArray(body?.paths) ? body.paths : [];
     const slug = typeof body?.slug === "string" ? body.slug : null;
 
     const tagSet = new Set([
@@ -38,6 +39,12 @@ export async function POST(request) {
     revalidatePath("/sitemap-collections.xml");
     if (slug) {
       revalidatePath(`/product/${slug}`);
+    }
+    for (const path of paths) {
+      if (typeof path === "string" && path.startsWith("/")) {
+        revalidatePath(path);
+        revalidatePath(path, "layout");
+      }
     }
 
     // Notify Bing/Yandex via IndexNow when key is configured (Google uses GSC)

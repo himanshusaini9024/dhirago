@@ -3,8 +3,10 @@
 import { buildImgProxyUrl } from "./buildImgProxyUrl";
 
 /**
- * Bypass Vercel Image Optimization (402 when quota exceeded) while still
- * requesting width-appropriate files via our /api/img sharp proxy.
+ * next/image custom loader — return CDN URLs directly.
+ *
+ * Do NOT route through `/api/img` (Sharp). That path caused the Vercel
+ * Fluid CPU spike / deployment pause.
  */
 export default function dhiragoImageLoader({ src, width, quality }) {
   return buildImgProxyUrl(src, width, quality);

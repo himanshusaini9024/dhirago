@@ -29,8 +29,7 @@ function HeroPicture({
 }) {
   const mobile = mobileSrc || desktopSrc;
   const desktop = desktopSrc || mobileSrc;
-  // <source> bypasses next/image loader — resize via /api/img so phones
-  // never pull the full desktop file and desktop still stays small.
+  // Serve CDN URL directly (no Sharp /api/img) to avoid Vercel Function CPU.
   const desktopSrcSet = buildImgProxyUrl(desktop, width || 1920, 72);
 
   return (

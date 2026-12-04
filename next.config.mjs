@@ -3,7 +3,8 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 const nextConfig = {
   turbopack: {},
   images: {
-    // Avoid Vercel Image Optimization billing/402 by resizing via /api/img (sharp).
+    // Custom loader returns CDN URLs directly (no Sharp /api/img serverless).
+    // /api/img was burning Fluid Active CPU and paused the deployment.
     loader: "custom",
     loaderFile: "./src/lib/imageLoader.js",
     formats: ["image/avif", "image/webp"],

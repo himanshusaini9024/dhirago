@@ -1,37 +1,55 @@
 import { NextResponse } from "next/server";
-import { resizeRemoteImage } from "../../../lib/resizeRemoteImage";
 
 export const runtime = "nodejs";
 
+/**
+ * Legacy image proxy.
+ *
+ * Sharp resizing here caused the Vercel Fluid CPU spike that paused
+ * deployments. Prefer CDN URLs via `buildImgProxyUrl` / next/image loader.
+ *
+ * For old cached clients still hitting this route: redirect to the original
+ * CDN URL (no CPU-heavy resize).
+ */
 export async function GET(request) {
+  const { searchParams } = request.nextUrl;
+  const url = searchParams.get("url");
+
+  if (!url) {
+    return new NextResponse("Missing url", { status: 400 });
+  }
+
   try {
-    const { searchParams } = request.nextUrl;
-    const url = searchParams.get("url");
-    const width = searchParams.get("w");
-    const quality = searchParams.get("q");
+    // Allow relative ecommerce paths
+    const target =
+      url.startsWith("http://") || url.startsWith("https://")
+        ? url
+        : url.startsWith("//")
+          ? `https:${url}`
+          : url.startsWith("/")
+            ? `${(process.env.NEXT_PUBLIC_IMG_URL || "https://images.dhirago.com").replace(/\/$/, "")}${url}`
+            : null;
 
-    const output = await resizeRemoteImage(url, width, quality);
+    if (!target) {
+      return new NextResponse("Invalid url", { status: 400 });
+    }
 
-    return new NextResponse(output, {
-      status: 200,
-      headers: {
-        "Content-Type": "image/webp",
-        "Cache-Control":
-          "public, max-age=31536000, s-maxage=31536000, stale-while-revalidate=86400, immutable",
-        "CDN-Cache-Control": "public, max-age=31536000",
-        "Vercel-CDN-Cache-Control": "public, max-age=31536000",
-        "X-Content-Type-Options": "nosniff",
-      },
-    });
-  } catch (err) {
-    const status = err?.status;
-    if (status === 400 || status === 403) {
-      return new NextResponse(err.message || "Bad request", { status });
+    const parsed = new URL(target);
+    const allowed = new Set([
+      "images.dhirago.com",
+      "res.cloudinary.com",
+      "pub-f4b2c7f0b6174bbdb5e18f57a2251298.r2.dev",
+      "pub-f4b2c7f0b6f74bbdb5e18f57a2251298.r2.dev",
+      "dhirago-images-761186487122-eu-north-1-an.s3.eu-north-1.amazonaws.com",
+    ]);
+
+    if (!allowed.has(parsed.hostname)) {
+      return new NextResponse("Host not allowed", { status: 403 });
     }
-    if (status === 404) {
-      return new NextResponse("Not found", { status: 404 });
-    }
-    console.error("Image proxy error:", err?.message || err);
-    return new NextResponse("Image processing failed", { status: 500 });
+
+    // Cheap path: redirect to CDN instead of Sharp-processing on Vercel.
+    return NextResponse.redirect(parsed.toString(), 302);
+  } catch {
+    return new NextResponse("Invalid url", { status: 400 });
   }
 }

@@ -11,7 +11,6 @@ import {
   breadcrumbsToJsonLd,
 } from "../../../lib/productBreadcrumbs";
 import { buildImgProxyUrl } from "../../../lib/buildImgProxyUrl";
-import { resizeRemoteImage } from "../../../lib/resizeRemoteImage";
 import {
   getProductCategory,
   productPageDescription,
@@ -151,29 +150,21 @@ export default async function ProductPage({ params }) {
   ];
 
   const firstImage = imageUrls[0] || null;
-  const lcpProxyHref = firstImage
+  // Preload CDN URL directly — do not warm/resize via Sharp on the server
+  // (that doubled Fluid CPU and contributed to the Vercel pause).
+  const lcpImageHref = firstImage
     ? buildImgProxyUrl(firstImage, LCP_IMAGE_WIDTH, LCP_IMAGE_QUALITY)
     : null;
-
-  // Warm Next data cache during SSR so the browser's first /api/img hit is fast.
-  if (firstImage) {
-    try {
-      await resizeRemoteImage(firstImage, LCP_IMAGE_WIDTH, LCP_IMAGE_QUALITY);
-    } catch (err) {
-      console.error("LCP image warm failed:", err?.message || err);
-    }
-  }
 
   return (
     <>
       <ScrollToTop />
 
-      {lcpProxyHref && (
+      {lcpImageHref && (
         <link
           rel="preload"
           as="image"
-          type="image/webp"
-          href={lcpProxyHref}
+          href={lcpImageHref}
           fetchPriority="high"
         />
       )}

@@ -11,19 +11,36 @@ import {
   trackPurchase,
 } from "../../lib/trackPurchase";
 
+const REDIRECT_MS = 2500;
+const ACCOUNT_ORDERS_HREF = "/account?tab=orders";
+
 export default function SuccessPage() {
   const router = useRouter();
-  const [order, setOrder] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [order, setOrder] = useState(() => {
+    if (typeof window === "undefined") return null;
+    return readPendingPurchase();
+  });
+  const [loading, setLoading] = useState(() => {
+    if (typeof window === "undefined") return true;
+    return !purchaseOrderNumber(readPendingPurchase());
+  });
+  const [secondsLeft, setSecondsLeft] = useState(
+    Math.ceil(REDIRECT_MS / 1000),
+  );
 
   useEffect(() => {
     confetti({ particleCount: 120, spread: 70 });
 
     const fetchOrder = async () => {
-      // Only track purchases that came from this checkout session.
-      // Never fire purchase from /orders/latest alone (re-visits / old orders).
+      // Prefer pending checkout payload so thank-you shows immediately.
       const pending = readPendingPurchase();
       const pendingNumber = purchaseOrderNumber(pending);
+
+      if (pendingNumber) {
+        setOrder(pending);
+        setLoading(false);
+        trackPurchase(pending).catch(() => {});
+      }
 
       try {
         const res = await API.get("/orders/latest");
@@ -41,10 +58,7 @@ export default function SuccessPage() {
           };
           setOrder(merged);
           await trackPurchase(merged);
-        } else if (pendingNumber) {
-          setOrder(pending);
-          await trackPurchase(pending);
-        } else if (latest) {
+        } else if (!pendingNumber && latest) {
           // Show confirmation UI if API has an order, but do not track analytics
           // without a pending checkout payload for this session.
           setOrder(latest);
@@ -52,8 +66,7 @@ export default function SuccessPage() {
       } catch (err) {
         console.log(err);
         if (pendingNumber) {
-          setOrder(pending);
-          await trackPurchase(pending);
+          setOrder((prev) => prev || pending);
         }
       } finally {
         setLoading(false);
@@ -61,14 +74,29 @@ export default function SuccessPage() {
     };
 
     fetchOrder();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (loading || !order) return;
+
+    const started = Date.now();
+    const tick = setInterval(() => {
+      const left = Math.max(
+        0,
+        Math.ceil((REDIRECT_MS - (Date.now() - started)) / 1000),
+      );
+      setSecondsLeft(left);
+    }, 250);
+
     const timer = setTimeout(() => {
-      router.replace("/");
-    }, 5000);
-    return () => clearTimeout(timer);
+      router.replace(ACCOUNT_ORDERS_HREF);
+    }, REDIRECT_MS);
+
+    return () => {
+      clearTimeout(timer);
+      clearInterval(tick);
+    };
   }, [router, loading, order]);
 
   if (loading) {
@@ -118,7 +146,9 @@ export default function SuccessPage() {
           {Number(order.cod_charge) > 0 && (
             <div className="flex justify-between text-sm mb-2">
               <span className="text-gray-500">COD Charges</span>
-              <span className="font-medium">₹{Number(order.cod_charge).toLocaleString("en-IN")}</span>
+              <span className="font-medium">
+                ₹{Number(order.cod_charge).toLocaleString("en-IN")}
+              </span>
             </div>
           )}
 
@@ -138,14 +168,15 @@ export default function SuccessPage() {
         </div>
 
         <Link
-          href="/"
+          href={ACCOUNT_ORDERS_HREF}
           className="block w-full bg-black text-white py-3 rounded-xl text-sm font-medium hover:bg-gray-900 transition"
         >
-          Continue Shopping
+          View My Orders
         </Link>
 
         <p className="text-xs text-gray-400 mt-4">
-          Redirecting to home in 5 seconds...
+          Redirecting to your orders in {secondsLeft} second
+          {secondsLeft === 1 ? "" : "s"}...
         </p>
       </div>
     </div>

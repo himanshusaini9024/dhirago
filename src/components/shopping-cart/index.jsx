@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useSelector, useDispatch } from "react-redux";
 import Item from "./item";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import LoginPopup from "../../components/loginpopup/index";
 import RelatedProduct from "./relatedproduct";
@@ -17,9 +16,9 @@ import {
 } from "../../lib/cartPricing";
 import { resolveProductPrice } from "../../lib/festiveSale";
 import { setCart } from "../../store/reducers/cart";
+import { openCheckoutDrawer } from "../../lib/checkoutDrawer";
 
 export default function ShoppingCart() {
-  const router = useRouter();
   const dispatch = useDispatch();
   const [showLogin, setShowLogin] = useState(false);
   const [giftWrap, setGiftWrap] = useState(false);
@@ -143,7 +142,7 @@ export default function ShoppingCart() {
 
   const handleCheckout = () => {
     if (user || localStorage.getItem("isLoggedIn")) {
-      router.push("/checkout");
+      openCheckoutDrawer();
     } else {
       setShowLogin(true);
     }

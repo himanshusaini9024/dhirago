@@ -9,6 +9,17 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
 
+const VALID_TABS = new Set(["dashboard", "orders", "profile", "wishlist"]);
+
+function tabFromLocation() {
+  if (typeof window === "undefined") return null;
+  try {
+    return new URLSearchParams(window.location.search).get("tab");
+  } catch {
+    return null;
+  }
+}
+
 export default function AccountPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState("dashboard");
@@ -23,6 +34,11 @@ export default function AccountPage() {
       router.replace("/");
     }
   }, [isLoggedIn, router]);
+
+  useEffect(() => {
+    const tab = tabFromLocation();
+    if (VALID_TABS.has(tab)) setActiveTab(tab);
+  }, []);
 
   // Prevent page flash
   if (!isLoggedIn || !userdata) {

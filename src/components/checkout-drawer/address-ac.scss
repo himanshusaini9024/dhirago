@@ -1,0 +1,151 @@
+/* Scoped styles for Google Places autocomplete inside checkout drawer */
+.checkout-drawer-ac {
+  --gold: #c9a96e;
+  --gold-light: #e8d5b0;
+  --gold-pale: rgba(201, 169, 110, 0.08);
+  --ink: #0d0d0d;
+  --muted: #6b6b6b;
+  --border: #e2ddd6;
+  --white: #ffffff;
+  --error: #b5202a;
+
+  .fi-wrap {
+    position: relative;
+  }
+
+  .fi-wrap input {
+    width: 100%;
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 16px 7px;
+    font-size: 14px;
+    background: var(--white);
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .fi-wrap input:focus {
+    border-color: var(--gold);
+  }
+
+  .fi-wrap label {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    color: var(--muted);
+    pointer-events: none;
+    transition: all 0.2s;
+    background: transparent;
+  }
+
+  .fi-wrap input:focus ~ label,
+  .fi-wrap input.fi-has-val ~ label {
+    top: 8px;
+    transform: none;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .fi-error {
+    font-size: 11px;
+    color: var(--error);
+    margin-top: 5px;
+  }
+
+  .addr-ac {
+    position: relative;
+    z-index: 20;
+  }
+
+  .addr-ac-field .addr-ac-spinner {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    border: 1.5px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: checkoutDrawerAcSpin 0.7s linear infinite;
+  }
+
+  .addr-ac-list {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: var(--white);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 12px 40px rgba(13, 13, 13, 0.12);
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 40;
+  }
+
+  .addr-ac-item {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    text-align: left;
+    padding: 11px 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink);
+    transition: background 0.15s ease;
+
+    &:hover,
+    &.is-active {
+      background: var(--gold-pale);
+    }
+  }
+
+  .addr-ac-pin {
+    color: var(--gold);
+    margin-top: 2px;
+    flex-shrink: 0;
+    display: flex;
+  }
+
+  .addr-ac-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .addr-ac-main {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  .addr-ac-sub {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@keyframes checkoutDrawerAcSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

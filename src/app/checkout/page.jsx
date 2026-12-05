@@ -497,12 +497,11 @@ const CheckoutPage = () => {
         });
       }
 
+      // Clear cart immediately so bag is empty before thank-you paints.
+      dispatch(clearCart());
       localStorage.removeItem("cartItems");
+      API.post("/save-cart", { cart: [] }).catch(() => {});
       router.replace("/success");
-      setTimeout(() => {
-        dispatch(clearCart());
-        localStorage.removeItem("cartItems");
-      }, 100);
     } catch (err) {
       orderSubmittingRef.current = false;
       const message =

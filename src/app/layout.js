@@ -14,6 +14,7 @@ const inter = Inter({ subsets: ["latin"] });
 import { futura } from "./font";
 import Header from "../components/header";
 import CartDrawer from "../components/cart-drawer";
+import CheckoutDrawer from "../components/checkout-drawer";
 import ReduxProvider from "../store/provider";
 import PopupProvider from "../components/loginpopup/PopupProvider";
 import OfferPopupProvider from "../components/offer-popup/OfferPopupProvider";
@@ -100,6 +101,7 @@ export default function RootLayout({ children }) {
               <OfferPopupProvider>
                 <Header />
                 <CartDrawer />
+                <CheckoutDrawer />
                 <AutoPushPrompt />
 
                 <LayoutWrapper>

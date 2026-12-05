@@ -11,6 +11,7 @@ import { toast } from "react-hot-toast";
 import { removeProduct, setCount } from "../../store/reducers/cart";
 import { formatINR, getItemSellingPrice, summarizeCart } from "../../lib/cartPricing";
 import { CART_DRAWER_EVENT } from "../../lib/cartDrawer";
+import { openCheckoutDrawer } from "../../lib/checkoutDrawer";
 import {
   BYGONES_LIMIT_MESSAGE,
   BYGONES_MAX_QTY,
@@ -87,8 +88,7 @@ export default function CartDrawer() {
 
   const goToCheckout = () => {
     if (user || localStorage.getItem("isLoggedIn")) {
-      setOpen(false);
-      router.push("/checkout");
+      openCheckoutDrawer();
     } else {
       setShowLogin(true);
     }
@@ -245,7 +245,17 @@ export default function CartDrawer() {
         )}
       </AnimatePresence>
 
-      {showLogin && <LoginPopup isOpen={showLogin} onClose={() => setShowLogin(false)} />}
+      {showLogin && (
+        <LoginPopup
+          isOpen={showLogin}
+          onClose={() => {
+            setShowLogin(false);
+            if (localStorage.getItem("isLoggedIn")) {
+              openCheckoutDrawer();
+            }
+          }}
+        />
+      )}
     </>
   );
 }

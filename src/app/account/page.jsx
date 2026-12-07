@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, ShoppingBag, User, Heart } from "lucide-react";
+import { LayoutDashboard, ShoppingBag, User } from "lucide-react";
 import MyProfilePage from "./myprofile/page";
 import Dashboard from "./dashboard/page";
 import Orders from "./orders/page";
@@ -9,7 +9,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
 
-const VALID_TABS = new Set(["dashboard", "orders", "profile", "wishlist"]);
+const VALID_TABS = new Set(["dashboard", "orders", "profile"]);
 
 function tabFromLocation() {
   if (typeof window === "undefined") return null;
@@ -70,13 +70,6 @@ export default function AccountPage() {
           <User size={18} />
           Profile
         </span>
-        <span
-          onClick={() => setActiveTab("wishlist")}
-          className="flex flex-col items-center"
-        >
-          <Heart size={18} />
-          Wishlist
-        </span>
       </div>
 
       <div className="flex">
@@ -109,11 +102,6 @@ export default function AccountPage() {
                   name: "My Profile",
                   key: "profile",
                   icon: <User size={18} />,
-                },
-                {
-                  name: "Wishlist",
-                  key: "wishlist",
-                  icon: <Heart size={18} />,
                 },
               ].map((item) => (
                 <li
@@ -149,8 +137,6 @@ export default function AccountPage() {
           {activeTab === "profile" && <MyProfilePage />}
 
           {activeTab === "orders" && <Orders />}
-
-          {activeTab === "wishlist" && <div>Wishlist Page (Coming Soon)</div>}
         </div>
       </div>
     </div>

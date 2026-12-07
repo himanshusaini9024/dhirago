@@ -99,7 +99,11 @@ export default function Dashboard({ setActiveTab }) {
       {/* 📦 ORDERS TIMELINE */}
       <Section title="RECENT ORDERS" link="/orders">
         {orders.length === 0 ? (
-          <Empty text="No orders yet" action="Start Shopping" link="/shop" />
+          <Empty
+            text="No orders yet"
+            action="Start Shopping"
+            link="/collections/shirts"
+          />
         ) : (
           <div className="space-y-3">
             <div

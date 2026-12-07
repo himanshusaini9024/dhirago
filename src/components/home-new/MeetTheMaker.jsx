@@ -139,7 +139,10 @@ function LoopSlider({ slides, href, sizes, className = "", dotSize = 8 }) {
             key={`${slide.src}-${i}`}
             href={href}
             draggable={false}
-            onClick={(e) => Math.abs(drag.current.offset) > 5 && e.preventDefault()}
+            onClick={(e) =>
+              Math.abs(drag.current.offset) >= SWIPE_THRESHOLD &&
+              e.preventDefault()
+            }
             style={{
               ...RATIO_STYLE,
               flex: "0 0 auto",

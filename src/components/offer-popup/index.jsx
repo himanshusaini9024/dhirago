@@ -118,7 +118,12 @@ export default function OfferPopup({ isOpen, onClose }) {
         }`}
       >
         {/* Image hero */}
-        <div className="relative h-[280px] w-full sm:h-[320px]">
+        <Link
+          href="/collections/shirts"
+          onClick={onClose}
+          className="relative block h-[280px] w-full sm:h-[320px]"
+          aria-label="Shop Dhirago shirts"
+        >
           <Image
             src={BANNER}
             alt="Dhirago festive offer"
@@ -132,19 +137,16 @@ export default function OfferPopup({ isOpen, onClose }) {
           <p className="absolute inset-x-0 top-[72%] text-center text-[22px] font-semibold uppercase tracking-[0.22em] text-white sm:text-[24px]">
             Dhirago
           </p>
+        </Link>
 
-          {/* Discount badge — clipped by card overflow like the reference */}
-       
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center text-white/90 transition hover:text-white"
-            aria-label="Close"
-          >
-            <X className="h-5 w-5" strokeWidth={2} />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center text-white/90 transition hover:text-white"
+          aria-label="Close"
+        >
+          <X className="h-5 w-5" strokeWidth={2} />
+        </button>
 
         {/* Offer body */}
         <div className="px-6 pb-6 pt-5 text-center sm:px-7 sm:pb-7">

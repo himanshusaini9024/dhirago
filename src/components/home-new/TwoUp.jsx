@@ -114,7 +114,8 @@ export default function TwoUp({ panels = [] }) {
 
     if (d.locked === "x") {
       d.deltaX = dx;
-      d.moved = Math.abs(dx) > 6;
+      // Only cancel the following click after a real swipe, not tiny finger jitter.
+      d.moved = Math.abs(dx) >= SWIPE_THRESHOLD;
       e.preventDefault?.();
     }
   };

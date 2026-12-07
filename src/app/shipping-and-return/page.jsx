@@ -132,7 +132,7 @@ export default function ShippingReturn() {
           <li>
               Visit our{" "}
               <Link
-                href="/return-exchange"
+                href="/return/track-order"
                 className="underline text-stone-900"
               >
                 Return/Exchange page

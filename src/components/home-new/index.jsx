@@ -111,7 +111,37 @@ export default function HomeNew({ products = [] }) {
         ]}
       />
     ) : (
-      <PageIntro />
+      // <PageIntro />
+       <TwoUp
+        panels={[
+          {
+            src: "https://images.dhirago.com/ecommerce/Home/homedesk1.webp?v=2",
+            srcMobile:
+              "https://images.dhirago.com/ecommerce/Home/homemobile1.webp?v=2",
+            alt: "Dhirago Black Friday sale",
+            href: "/collections/bygones",
+            width: 1920,
+            height: 1080,
+            mobileWidth: 900,
+            mobileHeight: 1200,
+          },
+          {
+            src: "https://images.dhirago.com/ecommerce/Home/homedesk2.webp?v=2",
+            srcMobile:
+              "https://images.dhirago.com/ecommerce/Home/homemobile2.webp?v=2",
+            alt: indigo?.name || "Dhirago rare moment",
+            // href: indigo
+            //   ? `/product/${indigo.slug}`
+            //   : "/collections/shirts",
+            href: "/product/rosewood-kantha-jacket",
+
+            width: 1920,
+            height: 1080,
+            mobileWidth: 900,
+            mobileHeight: 1200,
+          },
+        ]}
+      />
     )}
 
       {/* Image banner in place of PageIntro video hero */}

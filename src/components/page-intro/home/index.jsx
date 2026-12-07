@@ -5,26 +5,46 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 const v = process.env.NEXT_PUBLIC_IMAGE_VERSION || "";
+export const FESTIVE_SALE_ENABLED =
+  process.env.NEXT_PUBLIC_FESTIVE_SALE_ENABLED === "true";
 
-const slides = [
+const festiveSlides = [
   {
     image: `https://images.dhirago.com/ecommerce/Home/bstnew.png?${v}`,
     alt: "sandstone-ombre-classic-shirt",
     href: "/product/sandstone-ombre-classic-shirt",
   },
-   {
+  {
     image: `https://images.dhirago.com/ecommerce/Home/bts.png?${v}`,
     alt: "Blue ombre kantha detailed shirt",
     href: "/product/blue-ombre-kantha-detailed-shirt",
   },
-  
   {
     image: `https://images.dhirago.com/ecommerce/Home/banner3.webp?${v}`,
     alt: "ecru-dotwork-shirt",
     href: "/product/ecru-dotwork-shirt",
-  }
- 
+  },
 ];
+
+const normalSlides = [
+  {
+    image: `https://images.dhirago.com/ecommerce/Home/bb1.webp?${v}`,
+    alt: "midnight-garden-kantha",
+    href: "/product/midnight-garden-kantha",
+  },
+  {
+    image: `https://images.dhirago.com/ecommerce/Home/bb2.webp?${v}`,
+    alt: "old-trail-kantha-jacket",
+    href: "/product/old-trail-kantha-jacket",
+  },
+  {
+    image: `https://images.dhirago.com/ecommerce/Home/bb3.webp?${v}`,
+    alt: "natural-grey-hand-embroidered-shirt",
+    href: "/product/natural-grey-hand-embroidered-shirt",
+  },
+];
+
+const slides = FESTIVE_SALE_ENABLED ? festiveSlides : normalSlides;
 
 const DURATION = 6000;
 const FADE_MS = 900;

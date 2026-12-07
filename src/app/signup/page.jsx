@@ -148,25 +148,14 @@ export default function SignupPage() {
             </button>
           </form>
 
-          {/* DIVIDER */}
-          <div className="my-6 flex items-center gap-3">
-            <div className="flex-1 h-[1px] bg-gray-200"></div>
-            <span className="text-xs text-gray-400">OR</span>
-            <div className="flex-1 h-[1px] bg-gray-200"></div>
-          </div>
-
-          {/* SOCIAL LOGIN (optional UI) */}
-          <button className="w-full border py-3 rounded-lg hover:bg-gray-50 transition">
-            Continue with Google
-          </button>
-
           {/* FOOTER */}
           <div className="text-center text-sm text-gray-500 mt-6">
             Already have an account?{" "}
-            <Link href="/">
-              <span className="text-black font-medium hover:underline cursor-pointer">
-                Login
-              </span>
+            <Link
+              href="/?login=1"
+              className="text-black font-medium hover:underline"
+            >
+              Login
             </Link>
           </div>
 

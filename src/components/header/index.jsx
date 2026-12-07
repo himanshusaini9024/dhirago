@@ -102,6 +102,24 @@ const Header = () => {
     setMounted(true);
   }, []);
 
+  // Open login drawer when arriving from signup / deep links (?login=1)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("login") === "1") {
+        setLoginOpen(true);
+        params.delete("login");
+        const next = `${window.location.pathname}${
+          params.toString() ? `?${params}` : ""
+        }${window.location.hash || ""}`;
+        window.history.replaceState({}, "", next);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [pathname]);
+
   const cartCount = mounted ? cartItems.length : 0;
 
   const handleLogout = async () => {
@@ -202,16 +220,21 @@ const Header = () => {
             </button>
           )}
           <AnimatePresence mode="wait" initial={false}>
-            <motion.p
+            <motion.div
               key={announceIndex}
               initial={{ y: 14, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -14, opacity: 0 }}
               transition={{ duration: 0.45, ease: EASE_LUX }}
-              className="absolute inset-0 flex items-center justify-center font-fuutra text-center text-[10px] font-semibold sm:text-[12px] lg:tracking-[0.122rem] uppercase px-10"
+              className="absolute inset-0 flex items-center justify-center px-10"
             >
-              {ANNOUNCEMENTS[announceIndex]}
-            </motion.p>
+              <Link
+                href="/collections/shirts"
+                className="font-fuutra text-center text-[10px] font-semibold uppercase sm:text-[12px] lg:tracking-[0.122rem]"
+              >
+                {ANNOUNCEMENTS[announceIndex]}
+              </Link>
+            </motion.div>
           </AnimatePresence>
           {ANNOUNCEMENTS.length > 1 && (
             <button
@@ -354,12 +377,12 @@ const Header = () => {
                       }
                     }}
                   >
-                    <button
-                      type="button"
+                    <Link
+                      href={link.href}
                       aria-expanded={shopOpen}
                       aria-haspopup="true"
-                      onClick={() => setShopOpen((v) => !v)}
-                      className={`relative uppercase  transition-opacity duration-500 ${
+                      onClick={() => setShopOpen(false)}
+                      className={`relative uppercase transition-opacity duration-500 ${
                         active || shopOpen
                           ? "opacity-100"
                           : "opacity-80 hover:opacity-100"
@@ -372,7 +395,7 @@ const Header = () => {
                           shopOpen || active ? "w-full opacity-100" : "w-0 opacity-0"
                         }`}
                       />
-                    </button>
+                    </Link>
 
                     <AnimatePresence>
                       {shopOpen && (

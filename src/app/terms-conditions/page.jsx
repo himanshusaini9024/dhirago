@@ -341,7 +341,7 @@ export default function TermsConditionPage() {
             We accept eligible returns and exchanges within{" "}
             <strong>5 days from the date of delivery</strong>. The return or
             exchange request can be initiated through our{" "}
-            <Link href="/return-exchange" className="underline text-stone-900">
+            <Link href="/return/track-order" className="underline text-stone-900">
               Return/Exchange page
             </Link>{" "}
             after the order has been delivered.
@@ -388,7 +388,7 @@ export default function TermsConditionPage() {
             <li>
               Visit our{" "}
               <Link
-                href="/return-exchange"
+                href="/return/track-order"
                 className="underline text-stone-900"
               >
                 Return/Exchange page

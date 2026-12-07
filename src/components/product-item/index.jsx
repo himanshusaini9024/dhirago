@@ -54,7 +54,7 @@ const ProductItem = ({
   const backSrc = imageList?.[1]?.url ? baseURL + imageList[1].url : null;
 
   return (
-    <div className="group mt-4 cursor-pointer md:mt-0">
+    <div className="group mt-4 md:mt-0">
       <div className="relative aspect-[4/6] w-full overflow-hidden bg-[#f5f5f5] md:aspect-[4/6]">
         {href ? (
           <Link

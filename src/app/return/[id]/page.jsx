@@ -16,13 +16,20 @@ function ReturnPageContent() {
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(false);
   const [Error, setError] = useState("");
+  const [refundAccountName, setRefundAccountName] = useState("");
+  const [refundBankName, setRefundBankName] = useState("");
+  const [refundAccountNumber, setRefundAccountNumber] = useState("");
+  const [refundIfsc, setRefundIfsc] = useState("");
+  const [refundUpi, setRefundUpi] = useState("");
 
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
   const requestType = searchParams.get("type") || "return";
   const orderItemId = searchParams.get("item");
+  const isCod = searchParams.get("pay") === "cod";
   const isExchange = requestType === "exchange";
+  const needsBankDetails = isCod && !isExchange;
   const [exchangeSize, setExchangeSize] = useState("");
 
   const submitReturn = async () => {
@@ -43,6 +50,25 @@ function ReturnPageContent() {
       return;
     }
 
+    if (needsBankDetails) {
+      const hasUpi = Boolean(refundUpi.trim());
+      const hasBank =
+        Boolean(refundAccountName.trim()) &&
+        Boolean(refundBankName.trim()) &&
+        Boolean(refundAccountNumber.trim()) &&
+        Boolean(refundIfsc.trim());
+
+      if (!hasUpi && !hasBank) {
+        setError("For COD refunds, enter UPI ID or complete bank account details.");
+        return;
+      }
+
+      if (hasBank && !/^[A-Z]{4}0[A-Z0-9]{6}$/i.test(refundIfsc.trim())) {
+        setError("Please enter a valid IFSC code.");
+        return;
+      }
+    }
+
     try {
       setLoading(true);
       setError("");
@@ -54,6 +80,15 @@ function ReturnPageContent() {
         reason,
         comment,
         exchange_size: isExchange ? exchangeSize : undefined,
+        ...(needsBankDetails
+          ? {
+              refund_account_name: refundAccountName.trim() || undefined,
+              refund_bank_name: refundBankName.trim() || undefined,
+              refund_account_number: refundAccountNumber.trim() || undefined,
+              refund_ifsc: refundIfsc.trim().toUpperCase() || undefined,
+              refund_upi: refundUpi.trim() || undefined,
+            }
+          : {}),
       });
 
       router.push("/account");
@@ -93,8 +128,10 @@ function ReturnPageContent() {
 
               <p className="text-base text-gray-500 mb-7 leading-relaxed">
                 {isExchange
-                  ? "Submit your exchange request. Once approved, we will arrange a reverse pickup and ship the replacement product."
-                  : "Submit your return request. Once approved, we will arrange a reverse pickup."}
+                  ? "Submit your exchange request for this product only. Once approved, we will arrange a reverse pickup and ship the replacement."
+                  : needsBankDetails
+                    ? "Submit a return for this product only. After we receive it, we will refund this item to your UPI or bank account."
+                    : "Submit a return for this product only (other items in the order are not affected). Once approved, we arrange reverse pickup and refund this item to the original payment method."}
               </p>
 
               <div className="mb-4">
@@ -170,6 +207,64 @@ function ReturnPageContent() {
                   className="w-full p-5 border border-solid bg-white text-sm outline-none resize-none focus:border-black transition-all"
                 />
               </div>
+
+              {needsBankDetails && (
+                <div className="mb-6 border border-gray-200 bg-[#fafafa] p-4 md:p-5">
+                  <p className="text-sm font-medium text-[#1a1a1a] mb-1">
+                    COD refund details
+                  </p>
+                  <p className="text-xs text-gray-500 mb-4 leading-relaxed">
+                    This was a COD order. After we receive the product, we will
+                    refund this item to your UPI or bank account. Provide at
+                    least one option.
+                  </p>
+
+                  <div className="mb-3">
+                    <input
+                      type="text"
+                      value={refundUpi}
+                      onChange={(e) => setRefundUpi(e.target.value)}
+                      placeholder="UPI ID (e.g. name@upi)"
+                      className="w-full h-[52px] px-4 border border-solid bg-white text-sm outline-none focus:border-black transition-all"
+                    />
+                  </div>
+
+                  <p className="text-[11px] uppercase tracking-[0.14em] text-gray-400 mb-3 text-center">
+                    or bank account
+                  </p>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      value={refundAccountName}
+                      onChange={(e) => setRefundAccountName(e.target.value)}
+                      placeholder="Account holder name"
+                      className="w-full h-[52px] px-4 border border-solid bg-white text-sm outline-none focus:border-black transition-all"
+                    />
+                    <input
+                      type="text"
+                      value={refundBankName}
+                      onChange={(e) => setRefundBankName(e.target.value)}
+                      placeholder="Bank name"
+                      className="w-full h-[52px] px-4 border border-solid bg-white text-sm outline-none focus:border-black transition-all"
+                    />
+                    <input
+                      type="text"
+                      value={refundAccountNumber}
+                      onChange={(e) => setRefundAccountNumber(e.target.value)}
+                      placeholder="Account number"
+                      className="w-full h-[52px] px-4 border border-solid bg-white text-sm outline-none focus:border-black transition-all"
+                    />
+                    <input
+                      type="text"
+                      value={refundIfsc}
+                      onChange={(e) => setRefundIfsc(e.target.value.toUpperCase())}
+                      placeholder="IFSC code"
+                      className="w-full h-[52px] px-4 border border-solid bg-white text-sm outline-none focus:border-black transition-all"
+                    />
+                  </div>
+                </div>
+              )}
 
               {Error && <p className="text-red-500 text-xs mb-4">{Error}</p>}
 

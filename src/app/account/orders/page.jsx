@@ -37,8 +37,9 @@ const getSteps = (status) => {
 // the backend has recorded one. expected_delivery_date is only an estimate
 // and is used as a fallback for older orders that predate this field.
 const canReturnOrder = (order) => {
-  if (order.status !== "delivered") return false;
-  if (order.return_request) return false;
+  if (order.status !== "delivered" && order.status !== "partially_refunded") {
+    return false;
+  }
 
   const deliveredDateRaw = order.delivered_at || order.expected_delivery_date;
   if (!deliveredDateRaw) return false;
@@ -50,7 +51,39 @@ const canReturnOrder = (order) => {
     (today - deliveredDate) / (1000 * 60 * 60 * 24),
   );
 
-  return diffDays >= 0 && diffDays <= 5;
+  // Keep window aligned with backend (7 days); UI previously said 5.
+  return diffDays >= 0 && diffDays <= 7;
+};
+
+/** All return requests on an order (supports partial / multi-item returns). */
+const getOrderReturns = (order) => {
+  if (Array.isArray(order.return_requests) && order.return_requests.length) {
+    return order.return_requests;
+  }
+  if (order.return_request) return [order.return_request];
+  return [];
+};
+
+const getItemReturn = (order, itemId) =>
+  getOrderReturns(order).find(
+    (r) =>
+      Number(r.order_item_id) === Number(itemId) && r.status !== "rejected",
+  );
+
+const statusLabel = (status, type = "return") => {
+  const kind = type === "exchange" ? "Exchange" : "Return";
+  const map = {
+    pending: `${kind} Request Sent`,
+    approved: `${kind} Approved`,
+    pickup_scheduled: "Reverse pickup scheduled",
+    picked_up: `${kind} Picked Up`,
+    delivered: `${kind} Received by Warehouse`,
+    replacement_created: "Replacement Order Created",
+    refunded: "Refund Processed",
+    rejected: `${kind} Rejected`,
+    pickup_failed: `${kind} Failed`,
+  };
+  return map[status] || status;
 };
 
 export default function OrdersPage() {
@@ -95,8 +128,10 @@ export default function OrdersPage() {
   };
 
   const goToReturnFlow = (order, item, type) => {
+    const pay =
+      String(order.payment_method || "").toLowerCase() === "cod" ? "cod" : "online";
     router.push(
-      `/return/${order.order_number}?type=${type}&item=${item.id}`,
+      `/return/${order.order_number}?type=${type}&item=${item.id}&pay=${pay}`,
     );
   };
 
@@ -141,10 +176,7 @@ export default function OrdersPage() {
               const steps = getSteps(order.status);
               const exception = getOrderException(order);
               const isOpen = openId === order.id;
-              const requestType =
-                order.return_request?.type === "exchange"
-                  ? "Exchange"
-                  : "Return";
+              const orderReturns = getOrderReturns(order);
               const deliveredLabel = order.delivered_at
                 ? new Date(order.delivered_at)
                 : order.expected_delivery_date
@@ -317,14 +349,11 @@ export default function OrdersPage() {
                             ))}
                           </div>
 
-                          {/* Items — each item gets its own return/exchange
-                              action since a return request applies to a
-                              single line item, not the whole order. */}
+                          {/* Items — each product can be returned separately
+                              (e.g. buy 2, return only 1). */}
                           <div className="px-4 md:px-8 pb-6 md:pb-8 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                             {order.items?.map((item) => {
-                              const itemHasReturn =
-                                order.return_request?.order_item_id ===
-                                item.id;
+                              const itemReturn = getItemReturn(order, item.id);
 
                               return (
                                 <motion.div
@@ -344,10 +373,11 @@ export default function OrdersPage() {
                                     />
                                     <div className="flex-1 min-w-0">
                                       <p className="text-sm font-medium truncate">
-                                        Product #{item.product_id}
+                                        {item.name || `Product #${item.product_id}`}
                                       </p>
                                       <p className="text-xs text-gray-500 mt-1">
                                         Qty: {item.quantity}
+                                        {item.size ? ` · Size ${item.size}` : ""}
                                       </p>
                                     </div>
                                     <p className="font-medium text-sm shrink-0">
@@ -355,7 +385,26 @@ export default function OrdersPage() {
                                     </p>
                                   </div>
 
-                                  {canReturnOrder(order) && !itemHasReturn && (
+                                  {itemReturn ? (
+                                    <div className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2">
+                                      <p className="text-[11px] uppercase tracking-[1.5px] text-gray-700 font-medium">
+                                        {statusLabel(
+                                          itemReturn.status,
+                                          itemReturn.type,
+                                        )}
+                                      </p>
+                                      {itemReturn.refund_amount != null &&
+                                        itemReturn.status === "refunded" && (
+                                          <p className="text-xs text-emerald-700 mt-1">
+                                            Refund ₹{itemReturn.refund_amount}
+                                            {itemReturn.refund_method ===
+                                            "cod_manual"
+                                              ? " (COD — paid manually)"
+                                              : ""}
+                                          </p>
+                                        )}
+                                    </div>
+                                  ) : canReturnOrder(order) ? (
                                     <div className="flex gap-2">
                                       <button
                                         onClick={() =>
@@ -378,7 +427,7 @@ export default function OrdersPage() {
                                         Exchange
                                       </button>
                                     </div>
-                                  )}
+                                  ) : null}
                                 </motion.div>
                               );
                             })}
@@ -391,93 +440,15 @@ export default function OrdersPage() {
                             </p>
 
                             <div className="flex flex-wrap items-center gap-3">
-                              {order.return_request && (
-                                <>
-                                  {order.return_request.status ===
-                                    "pending" && (
-                                    <div className="px-4 h-10 rounded-full bg-amber-50 border border-amber-200 flex items-center gap-2">
-                                      <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                                      <span className="text-xs uppercase tracking-[2px] text-amber-700 font-medium">
-                                        {requestType} Request Sent
-                                      </span>
-                                    </div>
-                                  )}
-                                  {order.return_request.status ===
-                                    "approved" && (
-                                    <div className="px-4 h-10 rounded-full bg-sky-50 border border-sky-200 flex items-center gap-2">
-                                      <div className="w-2 h-2 rounded-full bg-sky-500 animate-pulse" />
-                                      <span className="text-xs uppercase tracking-[2px] text-sky-700 font-medium">
-                                        {requestType} Approved
-                                      </span>
-                                    </div>
-                                  )}
-                                  {order.return_request.status ===
-                                    "pickup_scheduled" && (
-                                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
-                                      <p className="text-emerald-700 font-medium text-sm">
-                                        Reverse pickup scheduled
-                                      </p>
-                                      <p className="text-xs text-emerald-600 mt-1">
-                                        Our courier partner will pick up
-                                        shortly.
-                                      </p>
-                                    </div>
-                                  )}
-                                  {order.return_request.status ===
-                                    "picked_up" && (
-                                    <div className="px-4 h-10 rounded-full bg-purple-50 border border-purple-200 flex items-center gap-2">
-                                      <div className="w-2 h-2 rounded-full bg-purple-500" />
-                                      <span className="text-xs uppercase tracking-[2px] text-purple-700 font-medium">
-                                        {requestType} Picked Up
-                                      </span>
-                                    </div>
-                                  )}
-                                  {order.return_request.status ===
-                                    "delivered" && (
-                                    <div className="px-4 h-10 rounded-full bg-indigo-50 border border-indigo-200 flex items-center gap-2">
-                                      <div className="w-2 h-2 rounded-full bg-indigo-500" />
-                                      <span className="text-xs uppercase tracking-[2px] text-indigo-700 font-medium">
-                                        {requestType} Received by Warehouse
-                                      </span>
-                                    </div>
-                                  )}
-                                  {order.return_request.status ===
-                                    "replacement_created" && (
-                                    <div className="px-4 h-10 rounded-full bg-teal-50 border border-teal-200 flex items-center gap-2">
-                                      <div className="w-2 h-2 rounded-full bg-teal-500" />
-                                      <span className="text-xs uppercase tracking-[2px] text-teal-700 font-medium">
-                                        Replacement Order Created
-                                      </span>
-                                    </div>
-                                  )}
-                                  {order.return_request.status ===
-                                    "refunded" && (
-                                    <div className="px-4 h-10 rounded-full bg-emerald-50 border border-emerald-200 flex items-center gap-2">
-                                      <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                                      <span className="text-xs uppercase tracking-[2px] text-emerald-700 font-medium">
-                                        Refund Processed
-                                      </span>
-                                    </div>
-                                  )}
-                                  {order.return_request.status ===
-                                    "rejected" && (
-                                    <div className="px-4 h-10 rounded-full bg-red-50 border border-red-200 flex items-center gap-2">
-                                      <div className="w-2 h-2 rounded-full bg-red-500" />
-                                      <span className="text-xs uppercase tracking-[2px] text-red-700 font-medium">
-                                        {requestType} Rejected
-                                      </span>
-                                    </div>
-                                  )}
-                                  {order.return_request.status ===
-                                    "pickup_failed" && (
-                                    <div className="px-4 h-10 rounded-full bg-red-50 border border-red-200 flex items-center gap-2">
-                                      <div className="w-2 h-2 rounded-full bg-red-500" />
-                                      <span className="text-xs uppercase tracking-[2px] text-red-700 font-medium">
-                                        {requestType} Failed
-                                      </span>
-                                    </div>
-                                  )}
-                                </>
+                              {orderReturns.length > 0 && (
+                                <div className="px-4 h-10 rounded-full bg-amber-50 border border-amber-200 flex items-center gap-2">
+                                  <div className="w-2 h-2 rounded-full bg-amber-500" />
+                                  <span className="text-xs uppercase tracking-[2px] text-amber-700 font-medium">
+                                    {orderReturns.length} return
+                                    {orderReturns.length > 1 ? "s" : ""} on this
+                                    order
+                                  </span>
+                                </div>
                               )}
 
                               <button

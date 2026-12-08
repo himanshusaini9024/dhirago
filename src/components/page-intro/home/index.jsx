@@ -85,7 +85,7 @@ function CrossfadeImage({ src, alt, priority = false }) {
         priority={priority}
         sizes="100vw"
         quality={70}
-        className="object-cover"
+        className="object-cover object-center"
       />
 
       {incoming && (
@@ -95,7 +95,7 @@ function CrossfadeImage({ src, alt, priority = false }) {
           fill
           sizes="100vw"
           quality={70}
-          className="object-cover"
+          className="object-cover object-center"
           style={{
             opacity: fading ? 1 : 0,
             transition: `opacity ${FADE_MS}ms ease-out`,
@@ -134,8 +134,10 @@ export default function Hero() {
   const slide = slides[idx];
 
   return (
+    // Assets are 1800×1200 (3:2). Portrait mobile crop was cutting through the
+    // dual-panel seam and looking broken; keep the native ratio on all viewports.
     <section
-      className="relative w-full overflow-hidden bg-[#f5f5f5] aspect-[3/4] md:aspect-[14/9]"
+      className="relative w-full overflow-hidden bg-[#f5f5f5] aspect-[3/2]"
       aria-label="Home banner"
     >
       <Link
@@ -146,7 +148,7 @@ export default function Hero() {
         <CrossfadeImage src={slide.image} alt={slide.alt} priority={idx === 0} />
       </Link>
 
-      <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 md:bottom-8">
+      <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 md:bottom-8">
         {slides.map((_, i) => (
           <button
             key={i}
@@ -154,7 +156,7 @@ export default function Hero() {
             aria-label={`Go to item ${i + 1}`}
             aria-current={i === idx ? "true" : undefined}
             onClick={() => select(i)}
-            className={`h-[6px] w-[6px] rounded-full transition-all duration-300 ${
+            className={`h-2 w-2 rounded-full transition-all duration-300 ${
               i === idx
                 ? "scale-110 bg-white"
                 : "bg-white/40 hover:bg-white/70"

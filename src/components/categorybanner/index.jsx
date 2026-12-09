@@ -44,7 +44,7 @@ const Categorybaner = ({ catbanner, catbannerMobile, slug }) => {
   const label = slug ? `${slug.replace(/-/g, " ")} banner` : "Category banner";
 
   return (
-    <section className="relative w-full overflow-hidden aspect-[4/5] md:aspect-[21/9] bg-[#ece8e2]">
+    <section className="relative w-full overflow-hidden aspect-[3/2] md:aspect-[21/9] bg-[#ece8e2]">
       <picture className="absolute inset-0 block">
         <source
           media="(min-width: 768px)"

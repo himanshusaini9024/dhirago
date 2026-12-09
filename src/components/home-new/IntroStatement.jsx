@@ -7,20 +7,14 @@ export default function IntroStatement() {
       className="bordered-section section-spacing bg-white"
       aria-label="Collection introduction"
     >
-      <div className="mx-auto max-w-[1020px] px-6 py-12 md:px-8 md:py-16">
-          <div className="font-futura prose-intro text-start font-futura text-[13px] leading-[1.7] tracking-[0.02em] text-[#555555] md:text-[15px] md:leading-[1.75]">
+      <div className="mx-auto max-w-[1300px] px-6 py-12 md:px-8 md:py-16">
+          <div className="font-futura prose-intro text-start font-futura text-[13px] leading-[1.7] tracking-[0.02em] text-[#555555] md:text-[19px] md:leading-[1.75]">
             <p className="m-0">A life in details.</p>
             <p className="m-0 mt-[1.15em]">
-              It is often the smallest things that give us an
-          experience—the comfort of a well-worn object, the warmth of afternoon
-          sunlight, or the beauty of imperfections.These everyday details stay
-          with us, becoming part of our memories.
+            There is a certain comfort in the things we come back to. A handwritten note, the sound of rain, a small imperfection we have grown to love. 
             </p>
             <p className="m-0 mt-[1.15em]">
-              Our collection reflects the
-          beauty found in the smallest details of life, looking at dressing
-          beyond simply what we wear. It is an appreciation of the ordinary
-          things that gain beauty with time.
+             Over time, everyday details become part of our memories, lending a quiet beauty to the moments we once passed through without a thought.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">

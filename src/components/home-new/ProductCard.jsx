@@ -25,7 +25,7 @@ export default function ProductCard({ product, priority = false }) {
 
   return (
     <Link href={href} className="group block" aria-label={product.name}>
-      <div className="relative aspect-[3/4] overflow-hidden bg-[#ece9e4]">
+      <div className="relative aspect-[4/6] overflow-hidden bg-[#ece9e4]">
         {front && (
           <Image
             src={front}

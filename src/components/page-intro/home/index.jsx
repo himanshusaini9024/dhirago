@@ -28,17 +28,17 @@ const festiveSlides = [
 
 const normalSlides = [
   {
-    image: `https://images.dhirago.com/ecommerce/Home/bb1.webp?${v}`,
+    image: `https://images.dhirago.com/ecommerce/Home/bb2.webp?${v}`,
     alt: "midnight-garden-kantha",
     href: "/product/midnight-garden-kantha",
   },
   {
-    image: `https://images.dhirago.com/ecommerce/Home/bb2.webp?${v}`,
+    image: `https://images.dhirago.com/ecommerce/Home/bb3.webp?${v}`,
     alt: "old-trail-kantha-jacket",
     href: "/product/old-trail-kantha-jacket",
   },
   {
-    image: `https://images.dhirago.com/ecommerce/Home/bb3.webp?${v}`,
+    image: `https://images.dhirago.com/ecommerce/Home/bb1-white.webp?${v}`,
     alt: "natural-grey-hand-embroidered-shirt",
     href: "/product/natural-grey-hand-embroidered-shirt",
   },

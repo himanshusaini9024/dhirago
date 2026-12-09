@@ -1,7 +1,7 @@
 export default function CollectionLoading() {
   return (
     <div className="bg-white animate-pulse">
-      <div className="aspect-[4/5] md:aspect-[21/9] bg-[#ece8e2]" />
+      <div className="aspect-[3/2] md:aspect-[21/9] bg-[#ece8e2]" />
 
       <div className="flex items-center justify-center px-8 py-4 border-y border-[#C4A882]/25">
         <div className="h-4 w-28 rounded bg-[#ece8e2]" />

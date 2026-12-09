@@ -23,7 +23,7 @@ export default function ProductGrid({ product }) {
   return (
     <div
       data-pdp-grid
-      className="flex w-full flex-col md:mx-auto md:grid md:max-w-[1200px] md:grid-cols-[minmax(0,1fr)_340px] md:items-start md:justify-center md:gap-8 md:px-6 md:pt-10 lg:grid-cols-[minmax(0,680px)_360px] lg:gap-14 lg:pt-12"
+      className="flex w-full flex-col md:mx-auto md:grid md:max-w-[1440px] md:grid-cols-[minmax(0,1fr)_380px] md:items-start md:justify-center md:gap-8 md:px-6 md:pt-10 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-12 lg:px-10 lg:pt-12 xl:grid-cols-[minmax(0,1fr)_480px] xl:gap-14"
     >
       <div className="w-full min-w-0">
         <div className="px-4 pt-3 md:px-0 md:pt-0 md:pb-3">

@@ -894,6 +894,7 @@ export default function Content({ product }) {
           onToggle={() => toggleAccordion("details")}
         >
           <div
+            className="product-desc-rich [&_p]:mb-3 [&_strong]:font-semibold [&_strong]:text-[#111111] [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-3 [&_li]:mb-1.5 [&_li]:leading-[1.8]"
             style={{
               fontSize: "14.3px",
               lineHeight: "1.9",
@@ -905,21 +906,42 @@ export default function Content({ product }) {
               __html: product?.description || "No description available.",
             }}
           />
+              {!isBygones && (
+
           <div style={{ paddingTop: "10px" }}>
             <p style={prose}>
               NOTE:
               <br />
-              {isBygones && (
-                <p className="font-medium">
-                  -One of a kind- Each jacket in BYGONES is made from vintage
-                  Kantha fabric and only one piece of each design is available
-                </p>
-              )}
+            
               -Garment fabric colour(s) may vary slightly due to photographic
               lighting sources or your screen settings.
             </p>
           </div>
+              )}
         </AccordionRow>
+              {isBygones && (
+
+        <AccordionRow  title="Note"
+          isOpen={openAccordion === "note"}
+          onToggle={() => toggleAccordion("note")}>
+
+<div style={{ paddingTop: "10px" }}>
+            <p style={prose}>
+              
+              {isBygones && (
+                <span className="font-medium">
+                  -One of a kind- Each jacket in BYGONES is made from vintage
+                  Kantha fabric and only one piece of each design is available
+                   <br />
+                    -Garment fabric colour(s) may vary slightly due to photographic
+              lighting sources or your screen settings.
+                </span>
+                
+              )}
+            </p>
+          </div>
+        </AccordionRow>
+              )}
 
         <AccordionRow
           title="Wash Care"

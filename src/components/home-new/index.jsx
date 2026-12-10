@@ -115,10 +115,10 @@ export default function HomeNew({ products = [] }) {
        <TwoUp
         panels={[
           {
-            src: "https://images.dhirago.com/ecommerce/Home/homedesk1.webp?v=2",
+            src: "https://images.dhirago.com/ecommerce/Home/homedesk1.webp?v=212",
             srcMobile:
-              "https://images.dhirago.com/ecommerce/Home/homemobile1.webp?v=2",
-            alt: "Dhirago Black Friday sale",
+              "https://images.dhirago.com/ecommerce/Home/homemobile1.webp?v=3222",
+            alt: "Dark Knight Indigo Kantha Jacket",
             href: "/collections/bygones",
             width: 1920,
             height: 1080,
@@ -126,14 +126,29 @@ export default function HomeNew({ products = [] }) {
             mobileHeight: 1200,
           },
           {
-            src: "https://images.dhirago.com/ecommerce/Home/homedesk2.webp?v=2",
+            src: "https://images.dhirago.com/ecommerce/Home/homedesk2.webp?v=21",
             srcMobile:
-              "https://images.dhirago.com/ecommerce/Home/homemobile2.webp?v=2",
-            alt: indigo?.name || "Dhirago rare moment",
+              "https://images.dhirago.com/ecommerce/Home/homemobile2.webp?v=3444",
+            alt: "Rosewood Kantha Jacket",
             // href: indigo
             //   ? `/product/${indigo.slug}`
             //   : "/collections/shirts",
             href: "/product/rosewood-kantha-jacket",
+
+            width: 1920,
+            height: 1080,
+            mobileWidth: 900,
+            mobileHeight: 1200,
+          },
+          {
+            src: "https://images.dhirago.com/ecommerce/Home/homedesk3.webp?v=212",
+            srcMobile:
+              "https://images.dhirago.com/ecommerce/Home/homemobile3.webp?v=2333",
+            alt: "Ecru Dotwork Shirt",
+            // href: indigo
+            //   ? `/product/${indigo.slug}`
+            //   : "/collections/shirts",
+            href: "/product/ecru-dotwork-shirt",
 
             width: 1920,
             height: 1080,

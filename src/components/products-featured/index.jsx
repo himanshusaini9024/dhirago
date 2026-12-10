@@ -41,6 +41,8 @@ async function refreshProductPricing(item) {
       special_price: selling,
       discount,
       currentPrice: selling,
+      inStock: product.inStock,
+      sizeStock: product.sizeStock,
     };
   } catch {
     return item;
@@ -137,6 +139,8 @@ export default function RecentlyViewed() {
                 mrp={item.mrp ?? item.price}
                 discount={item.discount}
                 color={item.color || []}
+                inStock={item.inStock}
+                sizeStock={item.sizeStock}
                 hideQuickAdd
               />
             </SwiperSlide>

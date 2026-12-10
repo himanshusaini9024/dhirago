@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useState } from "react";
-import productsSizes from "../../utils/data/products-sizes";
+import { useDispatch, useSelector } from "react-redux";
+import { toggleFavProduct } from "../../store/reducers/user";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { sortProductImages } from "../../utils/sortProductImages";
-import { resolveProductPrice } from "../../lib/festiveSale";
+import { hasSizeStock, isOneSize, isOutOfStock, sizeOptions } from "../../utils/stock";
 import Image from "next/image";
+import { resolveProductPrice } from "../../lib/festiveSale";
 
 const QuickAddModal = dynamic(() => import("./qucikview"), { ssr: false });
 
@@ -24,16 +26,40 @@ const ProductItem = ({
   mrp,
   discount,
   category,
-  size,
-  sizes,
-  variants,
+  inStock,
+  sizeStock,
   hideQuickAdd = false,
   priority = false,
   imageSizes = GRID_IMAGE_SIZES,
 }) => {
+  const soldOut = isOutOfStock({ inStock, sizeStock });
+  const sizes = useMemo(() => sizeOptions(sizeStock), [sizeStock]);
+  const showSizes = hasSizeStock(sizeStock) && !isOneSize(sizeStock);
+  const dispatch = useDispatch();
+  const favProducts = useSelector((state) => state.user?.favProducts || []);
+  const isFavourite = favProducts.includes(id);
+
+  const toggleFav = () => {
+    dispatch(toggleFavProduct({ id }));
+  };
   const [openModal, setOpenModal] = useState(false);
   const imageList = sortProductImages(images);
   const baseURL = process.env.NEXT_PUBLIC_IMG_URL;
+
+  const [hovered, setHovered] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const cardRef = useRef(null);
+
+  useEffect(() => {
+    if (!touched) return;
+    const handleOutside = (e) => {
+      if (cardRef.current && !cardRef.current.contains(e.target)) {
+        setTouched(false);
+      }
+    };
+    document.addEventListener("touchstart", handleOutside);
+    return () => document.removeEventListener("touchstart", handleOutside);
+  }, [touched]);
 
   const {
     selling,
@@ -47,111 +73,101 @@ const ProductItem = ({
     discount,
     category,
   });
-  const href = slug ? `/product/${slug}` : null;
-  const frontSrc = imageList?.[0]?.url
-    ? baseURL + imageList[0].url
-    : "/images/placeholder.png";
-  const backSrc = imageList?.[1]?.url ? baseURL + imageList[1].url : null;
+
+  // 🔥 AUTO SLIDE ALWAYS
+  // useEffect(() => {
+  //   if (imageList.length <= 1) return;
+
+  //   const interval = setInterval(() => {
+  //     setIndex((prev) => (prev + 1) % imageList.length);
+  //   }, 3000); // ⏱️ speed (change if needed)
+
+  //   return () => clearInterval(interval);
+  // }, [imageList.length]);
 
   return (
-    <div className="group mt-4 md:mt-0">
-      <div className="relative aspect-[4/6] w-full overflow-hidden bg-[#f5f5f5] md:aspect-[4/6]">
-        {href ? (
-          <Link
-            href={href}
-            className="absolute inset-0 z-0 block"
-            aria-label={name}
-          >
-            <span className="relative block h-full w-full overflow-hidden">
-              <Image
-                src={frontSrc}
-                alt={name}
-                className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
-                  backSrc
-                    ? "[@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0"
-                    : ""
-                }`}
-                width={600}
-                height={900}
-                sizes={imageSizes}
-                quality={70}
-                priority={priority}
-                
-              />
-              {backSrc && (
-                <Image
-                  src={backSrc}
-                  alt=""
-                  className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"
-                  width={600}
-                  height={900}
-                  sizes={imageSizes}
-                  quality={70}
-                  
-                />
-              )}
-            </span>
-          </Link>
-        ) : (
-          <div className="relative h-full w-full overflow-hidden">
+    <div
+      ref={cardRef}
+      className="group cursor-pointer mt-4 md:mt-0"
+      onTouchStart={() => setTouched(true)}
+    >
+      {/* IMAGE */}
+
+      <div
+        className="relative w-full aspect-[4/6] md:aspect-[4/6] overflow-hidden bg-[#f5f5f5]"
+        onMouseEnter={() => setHovered(true)}
+        onTouchStart={() => setHovered(true)}
+        onMouseLeave={() => {
+          setHovered(false);
+        }}
+        onTouchEnd={() => setHovered(false)}
+      >
+        <Link href={`/product/${slug}`}>
+          <div className="relative w-full h-full overflow-hidden">
+            {/* First Image */}
+
             <Image
-              src={frontSrc}
+              src={
+                imageList?.[0]?.url
+                  ? baseURL + imageList[0].url
+                  : "/images/placeholder.png"
+              }
               alt={name}
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
+                hovered ? "opacity-0" : "opacity-100"
+              }`}
               width={600}
               height={900}
               sizes={imageSizes}
               quality={70}
               priority={priority}
-              
             />
+
+            {/* Second Image — only mount after hover to avoid loading 22 images upfront */}
+            {hovered && imageList?.[1] && (
+              <Image
+                src={
+                  imageList?.[1]?.url
+                    ? baseURL + imageList[1].url
+                    : "/images/placeholder.png"
+                }
+                alt={name}
+                className="absolute inset-0 w-full h-full object-cover opacity-100"
+                width={600}
+                height={900}
+                sizes={imageSizes}
+                quality={70}
+              />
+            )}
           </div>
+        </Link>
+
+        {/* HEART */}
+        {/* <button
+          onClick={toggleFav}
+          className={`absolute top-3 right-3 w-9 h-9 flex items-center justify-center rounded-full bg-white/80 backdrop-blur-md ${
+            isFavourite ? "text-red-500" : "text-black"
+          }`}
+        >
+          ♥
+        </button> */}
+
+        {soldOut && (
+          <span className="pointer-events-none absolute left-2 top-2 z-[4] bg-white/90 px-2 py-1 text-[9px] md:text-[10px] uppercase tracking-[0.18em] text-[#1b1b1b]">
+            Out of stock
+          </span>
         )}
 
-        {!hideQuickAdd && href && (
-          <div className="absolute bottom-2 right-2 z-[5] translate-y-0 transition duration-300 md:translate-y-full md:group-hover:translate-y-0 md:group-focus-within:translate-y-0">
+        {/* ADD TO CART */}
+        {!hideQuickAdd && !soldOut && (
+          <div className="absolute bottom-2 right-2 translate-y-0 md:translate-y-full md:group-hover:translate-y-0 transition duration-500 z-[5]">
             <button
-              type="button"
-              aria-label={`Quick add ${name}`}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setOpenModal(true);
-              }}
-              className="flex h-9 w-9 items-center justify-center bg-white text-lg text-black shadow-md transition-colors duration-200 hover:bg-black hover:text-white md:h-10 md:w-10 md:text-xl"
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpenModal(true); }}
+              className="w-9 h-9 md:w-10 md:h-10 flex items-center justify-center bg-white text-black text-lg md:text-xl shadow-md hover:bg-black hover:text-white transition-colors duration-200"
             >
               +
             </button>
           </div>
-        )}
-      </div>
-
-      <div className="mt-[1.1rem]">
-        {href ? (
-          <Link href={href} className="block">
-            <h3 className="text-center text-xs uppercase text-black md:text-sm">
-              {name}
-            </h3>
-            <div className="mt-2 flex flex-wrap items-baseline justify-center gap-2">
-              <p className="text-[0.911rem] text-[#1a1a1a]">
-                ₹ {Math.round(selling).toLocaleString("en-IN")}
-              </p>
-              {listMrp > selling && (
-                <p className="text-[0.8rem] text-gray-400 line-through">
-                  ₹ {Math.round(listMrp).toLocaleString("en-IN")}
-                </p>
-              )}
-              {off > 0 && listMrp > selling && (
-                <p className="text-[0.75rem] text-[#1f8a4c]">
-                  {Math.round(off)}% Off
-                </p>
-              )}
-            </div>
-          </Link>
-        ) : (
-          <h3 className="text-center text-xs uppercase text-black md:text-sm">
-            {name}
-          </h3>
         )}
       </div>
 
@@ -168,13 +184,60 @@ const ProductItem = ({
           price: listMrp,
           discount: off,
           category,
-          size,
-          sizes: sizes ?? size ?? productsSizes,
-          variants,
+          sizes,
         }}
         isOpen={openModal}
         onClose={() => setOpenModal(false)}
       />
+
+      {/* DETAILS */}
+      <div className="mt-[1.1rem] ">
+        <h6 className="text-xs md:text-sm uppercase text-black text-center">
+          {name}
+        </h6>
+        <div className="mt-2 flex flex-wrap items-baseline justify-center gap-2">
+          <p className="text-[0.911rem] text-[#1a1a1a]">
+            ₹ {selling.toLocaleString("en-IN")}
+          </p>
+          {listMrp > selling && (
+            <p className="text-[0.8rem] text-gray-400 line-through">
+              ₹ {listMrp.toLocaleString("en-IN")}
+            </p>
+          )}
+          {off > 0 && listMrp > selling && (
+            <p className="text-[0.75rem] text-[#1f8a4c]">
+              {Math.round(off)}% Off
+            </p>
+          )}
+        </div>
+        {showSizes && !soldOut && (
+          <div
+            className={`mt-3 flex flex-wrap justify-center gap-1.5 md:gap-2 transition-all duration-300 ease-out ${
+              touched ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"
+            } md:opacity-0 md:translate-y-1 md:group-hover:opacity-100 md:group-hover:translate-y-0`}
+          >
+            {sizes.map((s) => (
+              <span
+                key={s.label}
+                title={s.inStock ? undefined : "Out of stock"}
+                className={`relative inline-flex min-w-[30px] md:min-w-[34px] h-[26px] md:h-[28px] items-center justify-center overflow-hidden px-2 text-[10px] md:text-[11px] font-medium uppercase tracking-[0.14em] transition-all duration-200 ${
+                  s.inStock
+                    ? "border border-[#e4e0da] bg-white text-[#111] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_-4px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 hover:border-[#111] hover:shadow-[0_6px_16px_-6px_rgba(0,0,0,0.25)]"
+                    : "border border-dashed border-[#e6e3de] bg-[#faf9f7] text-[#b5b0a8]"
+                }`}
+              >
+                {s.label}
+                {!s.inStock && (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute left-1/2 top-1/2 h-px w-[140%] -translate-x-1/2 -translate-y-1/2 -rotate-[24deg] bg-[#cfc9c0]"
+                  />
+                )}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

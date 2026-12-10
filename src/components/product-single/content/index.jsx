@@ -8,7 +8,7 @@ import { addProduct } from "../../../store/reducers/cart";
 import { openCartDrawer } from "../../../lib/cartDrawer";
 import { toggleFavProduct } from "../../../store/reducers/user";
 import productsColors from "../../../utils/data/products-colors";
-import productsSizes from "../../../utils/data/products-sizes";
+import { isOneSize, isOutOfStock, isSizeInStock, sizeOptions } from "../../../utils/stock";
 import MensSizeChart from "../MensSizeChart";
 import { fbEvent, newEventId } from "../../../lib/facebookPixel";
 import { sendMetaEvent } from "../../../lib/meta";
@@ -178,6 +178,10 @@ export default function Content({ product }) {
   const toggleAccordion = (key) =>
     setOpenAccordion((prev) => (prev === key ? null : key));
 
+  const sizeList = useMemo(() => sizeOptions(product.sizeStock), [product.sizeStock]);
+  const oneSize = isOneSize(product.sizeStock);
+  const soldOut = isOutOfStock(product);
+
   const variants = useMemo(() => {
     // Prefer explicit variants from API when present
     if (Array.isArray(product.variants) && product.variants.length) {
@@ -256,30 +260,21 @@ export default function Content({ product }) {
     return product?.sizes || product?.size || "";
   }, [availableSize, product?.sizes, product?.size]);
 
-  const sizeOptions = useMemo(() => {
-    // Bygones (and any backend-sized product): use sizes from API variants
-    if (isBygones || availableSize.length) {
-      const fromBackend = availableSize.map((size, index) => ({
-        id: `backend-${size}-${index}`,
-        label: String(size).toUpperCase(),
-      }));
-      if (fromBackend.length) return fromBackend;
-    }
-    return productsSizes;
-  }, [isBygones, availableSize]);
-
-  // Bygones: auto-select first available backend size for add to cart
+  // Bygones: auto-select first in-stock size for add to cart
   useEffect(() => {
-    if (!isBygones) return;
-    if (itemSize) return;
-    if (!availableSize.length) return;
-    setItemSize(availableSize[0]);
-    setSizeError("");
-  }, [isBygones, availableSize, itemSize]);
+    if (!isBygones || itemSize) return;
+    const first = sizeList.find((s) => s.inStock);
+    if (first) setItemSize(first.label.toLowerCase());
+  }, [isBygones, itemSize, sizeList]);
 
   const addToCart = async () => {
-    if (!itemSize) {
+    if (soldOut) return;
+    if (!oneSize && !itemSize) {
       setSizeError("Please select your size");
+      return;
+    }
+    if (!isSizeInStock(product.sizeStock, itemSize)) {
+      setSizeError("This size is out of stock");
       return;
     }
     setSizeError("");
@@ -690,6 +685,7 @@ export default function Content({ product }) {
         )}
 
         {/* SIZE */}
+        {!oneSize && (
         <div className="lg:!mt-8" style={{ marginBottom: "12px" }}>
           <div
             style={{
@@ -722,19 +718,21 @@ export default function Content({ product }) {
 
           {isBygones ? (
             <div className="flex flex-wrap gap-2">
-              {sizeOptions.map((type) => {
+              {sizeList.map((type) => {
                 const value = String(type.label || "").toLowerCase();
                 const selected = itemSize === value;
                 return (
                   <button
                     key={type.id}
                     type="button"
+                    disabled={!type.inStock}
+                    title={type.inStock ? undefined : "Out of stock"}
                     onClick={() => {
                       setItemSize(value);
                       setSizeError("");
                     }}
                     aria-pressed={selected}
-                    className={`min-w-[44px] rounded-full px-4 py-2 text-[13px] tracking-[0.08em] transition-colors ${
+                    className={`min-w-[44px] rounded-full px-4 py-2 text-[13px] tracking-[0.08em] transition-colors disabled:cursor-not-allowed disabled:line-through disabled:opacity-30 ${
                       selected
                         ? "bg-black text-white"
                         : "border border-[#d5d0c8] bg-white text-[#111] hover:border-black"
@@ -773,9 +771,14 @@ export default function Content({ product }) {
                 }}
               >
                 <option value="">Select Size</option>
-                {sizeOptions.map((type) => (
-                  <option key={type.id} value={type.label.toLowerCase()}>
+                {sizeList.map((type) => (
+                  <option
+                    key={type.id}
+                    value={type.label.toLowerCase()}
+                    disabled={!type.inStock}
+                  >
                     {type.label}
+                    {!type.inStock ? " — Out of stock" : ""}
                   </option>
                 ))}
               </select>
@@ -807,6 +810,7 @@ export default function Content({ product }) {
             </p>
           )}
         </div>
+        )}
 
         <br />
         <br />
@@ -814,25 +818,30 @@ export default function Content({ product }) {
         {/* ADD TO CART */}
         <button
           onClick={addToCart}
+          disabled={soldOut}
           style={{
             width: "100%",
             height: isMobile ? "50px" : "46px",
-            background: "#1a1a1a",
+            background: soldOut ? "#bdb8b0" : "#1a1a1a",
             color: "#fff",
             border: "none",
             fontSize: "11px",
             letterSpacing: "0.32em",
             textTransform: "uppercase",
-            cursor: "pointer",
+            cursor: soldOut ? "not-allowed" : "pointer",
             fontFamily: F,
             fontWeight: 600,
             marginBottom: "7px",
             transition: "background 0.18s",
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = "#333")}
-          onMouseLeave={(e) => (e.currentTarget.style.background = "#1a1a1a")}
+          onMouseEnter={(e) => {
+            if (!soldOut) e.currentTarget.style.background = "#333";
+          }}
+          onMouseLeave={(e) => {
+            if (!soldOut) e.currentTarget.style.background = "#1a1a1a";
+          }}
         >
-          Add to Cart
+          {soldOut ? "Out of stock" : "Add to Cart"}
         </button>
 
         <br />

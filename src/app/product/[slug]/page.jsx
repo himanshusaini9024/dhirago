@@ -30,11 +30,18 @@ function absoluteImageUrl(url) {
   return `${IMG_URL}${url}`;
 }
 
+export const revalidate = 300;
+
 async function getProduct(pid) {
   try {
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/api/product/${pid}`,
-      { cache: "no-store" },
+      {
+        next: {
+          revalidate: 300,
+          tags: ["products", `product-${pid}`],
+        },
+      },
     );
     if (res.status === 404) return null;
     if (!res.ok) return null;

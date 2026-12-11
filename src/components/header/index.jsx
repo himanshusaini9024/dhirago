@@ -49,6 +49,7 @@ const ANNOUNCEMENTS = [
     ? [<>Black Friday Sale- Flat 30% Off </>]
     : []),
   <>Free Shipping on all products</>,
+  <>GET 10% OFF ON YOUR FIRST ORDER</>,
 ];
 
 const dropdownVariants = {

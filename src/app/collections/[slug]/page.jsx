@@ -7,6 +7,8 @@ import { getCategoryProducts } from "../../../lib/fetchCategory";
 import { SITE_LINKS } from "../../../lib/pageSeo";
 import { collectionPageSchema } from "../../../lib/schema";
 
+export const revalidate = 300;
+
 const IMG_URL = process.env.NEXT_PUBLIC_IMG_URL || "";
 
 function absoluteImageUrl(url) {

@@ -1237,7 +1237,7 @@ const CheckoutPage = () => {
                 )}
                 {couponDiscount > 0 && (
                   <div className="price-row">
-                    <span>Coupon (DHIRAGO5)</span>
+                    <span>Coupon (DHIRAGO10)</span>
                     <span className="free-badge">
                       -{formatINR(couponDiscount)}
                     </span>

@@ -209,16 +209,26 @@ export default function OrdersPage() {
                         <div className="sm:hidden text-right">
                           <p className="text-xs text-gray-400">TOTAL</p>
                           <p className="text-lg font-semibold">
-                            ₹{order.total_amount}
+                            ₹{Number(order.total_amount).toLocaleString("en-IN")}
                           </p>
+                          {Number(order.coupon) > 0 && (
+                            <p className="text-[11px] text-emerald-700">
+                              Coupon: -₹{Number(order.coupon).toLocaleString("en-IN")}
+                            </p>
+                          )}
                         </div>
                       </div>
 
                       <div className="hidden sm:block">
                         <p className="text-xs text-gray-400">TOTAL</p>
                         <p className="text-xl font-medium">
-                          ₹{order.total_amount}
+                          ₹{Number(order.total_amount).toLocaleString("en-IN")}
                         </p>
+                        {Number(order.coupon) > 0 && (
+                          <p className="text-xs text-emerald-700">
+                            Coupon: -₹{Number(order.coupon).toLocaleString("en-IN")}
+                          </p>
+                        )}
                       </div>
 
                       {/* Status Badge */}

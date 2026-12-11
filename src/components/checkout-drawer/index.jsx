@@ -159,6 +159,15 @@ export default function CheckoutDrawer() {
         setCouponOpen(false);
         setAddressError("");
         setEmailError("");
+        setCoupon({
+          valid: false,
+          code: null,
+          label: null,
+          discount: 0,
+          message: null,
+        });
+        setCouponInput("");
+        orderSubmittingRef.current = false;
       }
     };
     window.addEventListener(CHECKOUT_DRAWER_EVENT, onEvent);
@@ -514,7 +523,10 @@ export default function CheckoutDrawer() {
         });
       }
 
-      // Clear cart immediately so bag is empty before thank-you paints.
+      // Clear cart & coupon state immediately so next order starts fresh.
+      removeCoupon();
+      setCouponOpen(false);
+      orderSubmittingRef.current = false;
       dispatch(clearCart());
       localStorage.removeItem("cartItems");
       API.post("/save-cart", { cart: [] }).catch(() => {});

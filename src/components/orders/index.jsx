@@ -236,6 +236,17 @@ export default function OrderDetailsUI({
                     <span>₹{Number(order.sub_total).toLocaleString("en-IN")}</span>
                   </div>
                 )}
+                {Number(order.coupon) > 0 && (
+                  <div className="flex justify-between text-emerald-700">
+                    <span>
+                      Coupon Discount
+                      {order.coupon_code ? ` (${order.coupon_code})` : ""}
+                    </span>
+                    <span className="font-medium">
+                      -₹{Number(order.coupon).toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                )}
                 {Number(order.cod_charge) > 0 && (
                   <div className="flex justify-between text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
                     <span>COD Charges</span>

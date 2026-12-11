@@ -143,6 +143,27 @@ export default function SuccessPage() {
             </span>
           </div>
 
+          {order.sub_total != null && Number(order.coupon) > 0 && (
+            <div className="flex justify-between text-sm mb-2">
+              <span className="text-gray-500">Subtotal</span>
+              <span className="font-medium">
+                ₹{Number(order.sub_total).toLocaleString("en-IN")}
+              </span>
+            </div>
+          )}
+
+          {Number(order.coupon) > 0 && (
+            <div className="flex justify-between text-sm mb-2 text-emerald-700">
+              <span>
+                Coupon Discount
+                {order.coupon_code ? ` (${order.coupon_code})` : ""}
+              </span>
+              <span className="font-medium">
+                -₹{Number(order.coupon).toLocaleString("en-IN")}
+              </span>
+            </div>
+          )}
+
           {Number(order.cod_charge) > 0 && (
             <div className="flex justify-between text-sm mb-2">
               <span className="text-gray-500">COD Charges</span>
@@ -154,7 +175,9 @@ export default function SuccessPage() {
 
           <div className="flex justify-between text-sm mb-2">
             <span className="text-gray-500">Total Amount</span>
-            <span className="font-medium">₹{order.total_amount}</span>
+            <span className="font-medium">
+              ₹{Number(order.total_amount).toLocaleString("en-IN")}
+            </span>
           </div>
 
           <div className="flex justify-between text-sm">

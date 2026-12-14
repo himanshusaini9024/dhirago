@@ -450,10 +450,10 @@
       "sku": "DF202621",
       "cat_id": 2,
       "category": "bygones",
-      "price": 15000,
-      "mrp": 15000,
-      "special_price": 15000,
-      "currentPrice": 15000,
+      "price": 20000,
+      "mrp": 20000,
+      "special_price": 20000,
+      "currentPrice": 20000,
       "discount": 0,
       "status": "active",
       "size": "M",
@@ -634,10 +634,10 @@
       "sku": "DF202623",
       "cat_id": 2,
       "category": "bygones",
-      "price": 15000,
-      "mrp": 15000,
-      "special_price": 15000,
-      "currentPrice": 15000,
+      "price": 20000,
+      "mrp": 20000,
+      "special_price": 20000,
+      "currentPrice": 20000,
       "discount": 0,
       "status": "active",
       "size": "L",
@@ -1046,10 +1046,10 @@
       "sku": "DF202627",
       "cat_id": 2,
       "category": "bygones",
-      "price": 12000,
-      "mrp": 12000,
-      "special_price": 12000,
-      "currentPrice": 12000,
+      "price": 15000,
+      "mrp": 15000,
+      "special_price": 15000,
+      "currentPrice": 15000,
       "discount": 0,
       "status": "active",
       "size": "L",
@@ -1109,150 +1109,6 @@
           "url": "/ecommerce/Product/Rosewood-Kantha-jacket/desk-rosewood-kantha-jacket-11.webp?v=1796817807",
           "url_mobile": null,
           "alt": "rosewood-kantha-jacket11",
-          "type": "Front Image",
-          "sort_order": null,
-          "new_size": false
-        }
-      ]
-    },
-    {
-      "id": "28",
-      "name": "Green check kantha jacket",
-      "slug": "green-check-kantha-jacket",
-      "sku": "DF202628",
-      "cat_id": 2,
-      "category": "bygones",
-      "price": 8500,
-      "mrp": 8500,
-      "special_price": 8500,
-      "currentPrice": 8500,
-      "discount": 0,
-      "status": "active",
-      "size": "M",
-      "color": "moss green",
-      "sort_order": 9,
-      "quantityAvailable": null,
-      "image": [
-        {
-          "url": "/ecommerce/Product/Green-check-kantha-jacket/desk-green-check-kantha-jacket-10.webp?v=1796817832",
-          "url_mobile": null,
-          "alt": "green-check-kantha-jacket8",
-          "type": "Front Image",
-          "sort_order": "1",
-          "new_size": false
-        },
-        {
-          "url": "/ecommerce/Product/Green-check-kantha-jacket/desk-28.webp?v=1796817832",
-          "url_mobile": null,
-          "alt": "green-check-kantha-jacket1",
-          "type": "Front Image",
-          "sort_order": "2",
-          "new_size": false
-        },
-        {
-          "url": "/ecommerce/Product/Green-check-kantha-jacket/desk-27.webp?v=1796817832",
-          "url_mobile": null,
-          "alt": "green-check-kantha-jacket2",
-          "type": "Front Image",
-          "sort_order": null,
-          "new_size": false
-        },
-        {
-          "url": "/ecommerce/Product/Green-check-kantha-jacket/desk-80.webp?v=1796817832",
-          "url_mobile": null,
-          "alt": "green-check-kantha-jacket3",
-          "type": "Front Image",
-          "sort_order": null,
-          "new_size": false
-        },
-        {
-          "url": "/ecommerce/Product/Green-check-kantha-jacket/desk-81.webp?v=1796817832",
-          "url_mobile": null,
-          "alt": "green-check-kantha-jacket4",
-          "type": "Front Image",
-          "sort_order": null,
-          "new_size": false
-        },
-        {
-          "url": "/ecommerce/Product/Green-check-kantha-jacket/desk-green-check-kantha-jacket-7.webp?v=1796817832",
-          "url_mobile": null,
-          "alt": "green-check-kantha-jacket7",
-          "type": "Front Image",
-          "sort_order": null,
-          "new_size": false
-        },
-        {
-          "url": "/ecommerce/Product/Green-check-kantha-jacket/desk-green-check-kantha-jacket-8.webp?v=1796817832",
-          "url_mobile": null,
-          "alt": "green-check-kantha-jacket8",
-          "type": "Front Image",
-          "sort_order": null,
-          "new_size": false
-        },
-        {
-          "url": "/ecommerce/Product/Green-check-kantha-jacket/desk-green-check-kantha-jacket-9.webp?v=1796817832",
-          "url_mobile": null,
-          "alt": "green-check-kantha-jacket7",
-          "type": "Front Image",
-          "sort_order": null,
-          "new_size": false
-        }
-      ]
-    },
-    {
-      "id": "31",
-      "name": "Powder blue kantha jacket",
-      "slug": "powder-blue-kantha-jacket",
-      "sku": "DF202631",
-      "cat_id": 2,
-      "category": "bygones",
-      "price": 12500,
-      "mrp": 12500,
-      "special_price": 12500,
-      "currentPrice": 12500,
-      "discount": 0,
-      "status": "active",
-      "size": "L",
-      "color": "blue",
-      "sort_order": 10,
-      "quantityAvailable": null,
-      "image": [
-        {
-          "url": "/ecommerce/Product/Powder-blue-kantha-jacket/desk-powder-blue-kantha-jacket-8.webp?v=1796817855",
-          "url_mobile": null,
-          "alt": "powder-blue-kantha-jacket8",
-          "type": "Front Image",
-          "sort_order": "1",
-          "new_size": false
-        },
-        {
-          "url": "/ecommerce/Product/Powder-blue-kantha-jacket/desk-powder-blue-kantha-jacket-9.webp?v=1796817855",
-          "url_mobile": null,
-          "alt": "powder-blue-kantha-jacket5",
-          "type": "Front Image",
-          "sort_order": "2",
-          "new_size": false
-        },
-        {
-          "url": "/ecommerce/Product/Powder-blue-kantha-jacket/desk-powder-blue-kantha-jacket-7.webp?v=1796817855",
-          "url_mobile": null,
-          "alt": "powder-blue-kantha-jacket7",
-          "type": "Front Image",
-          "sort_order": null,
-          "new_size": false
-        },
-        {
-          "url": "/ecommerce/Product/Powder-blue-kantha-jacket/desk-powder-blue-kantha-jacket-5-a.webp?v=1796817855",
-          "url_mobile": null,
-          "alt": "powder-blue-kantha-jacket9",
-          "type": "Front Image",
-          "sort_order": null,
-          "new_size": false
-        },
-        {
-          "url": "/ecommerce/Product/Powder-blue-kantha-jacket/desk-powder-blue-kantha-jacket-6-a.webp?v=1796817855",
-          "url_mobile": null,
-          "alt": "powder-blue-kantha-jacket4",
           "type": "Front Image",
           "sort_order": null,
           "new_size": false

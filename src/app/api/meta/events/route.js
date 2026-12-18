@@ -18,6 +18,18 @@ const CUSTOM_DATA_KEYS = [
   "num_items",
 ];
 
+/** Cookie value exactly as sent. Next's cookies() decodes % sequences and can change fbclid. */
+function rawCookie(req, name) {
+  const header = req.headers.get("cookie") || "";
+  for (const part of header.split(";")) {
+    const trimmed = part.trim();
+    const idx = trimmed.indexOf("=");
+    if (idx === -1) continue;
+    if (trimmed.slice(0, idx) === name) return trimmed.slice(idx + 1);
+  }
+  return undefined;
+}
+
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 const hashed = (value, normalize) => {
   if (!value) return undefined;
@@ -63,8 +75,8 @@ export async function POST(req) {
       req.headers.get("x-real-ip") ||
       undefined,
     client_user_agent: req.headers.get("user-agent") || undefined,
-    fbp: req.cookies.get("_fbp")?.value,
-    fbc: req.cookies.get("_fbc")?.value,
+    fbp: rawCookie(req, "_fbp"),
+    fbc: rawCookie(req, "_fbc"),
     em: hashed(input.user_data?.em, normalizeEmail),
     ph: hashed(input.user_data?.ph, normalizePhone),
   };

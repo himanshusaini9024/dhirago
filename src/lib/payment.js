@@ -1,5 +1,6 @@
 // lib/payment.js
 import API from "./api";
+import { trackClarityPaymentAbandoned } from "./clarity";
 
 export const handleOnlinePayment = async ({
   priceTotal,
@@ -68,6 +69,12 @@ export const handleOnlinePayment = async ({
       theme: {
         color: "#6a99f0",
       },
+
+      modal: {
+        ondismiss() {
+          trackClarityPaymentAbandoned("dismissed");
+        },
+      },
     };
 
     if (typeof window.Razorpay !== "function") {
@@ -77,6 +84,7 @@ export const handleOnlinePayment = async ({
 
     const rzp = new window.Razorpay(options);
     rzp.on("payment.failed", function (response) {
+      trackClarityPaymentAbandoned("failed");
       const desc =
         response?.error?.description ||
         response?.error?.reason ||

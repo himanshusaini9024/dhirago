@@ -7,6 +7,7 @@ import {
   buildPagePath,
   captureCampaignParams,
 } from "../lib/campaignParams";
+import { ensureMetaClickId } from "../lib/facebookPixel";
 
 /**
  * SPA page tracking for GTM: stores UTMs and pushes page_view on client navigations.
@@ -19,6 +20,7 @@ export default function PageTracker() {
 
   useEffect(() => {
     captureCampaignParams(searchParams);
+    ensureMetaClickId();
 
     if (isFirstLoad.current) {
       isFirstLoad.current = false;

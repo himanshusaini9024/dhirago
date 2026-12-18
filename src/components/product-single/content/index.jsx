@@ -121,13 +121,16 @@ export default function Content({ product }) {
   } = resolveProductPrice(product);
 
   useEffect(() => {
+    const amount = Number(sellingPrice) > 0 ? Number(sellingPrice) : Number(basePrice);
+    if (!(amount > 0)) return;
+
     const eventID = newEventId("view");
     const contentId = metaContentId(product);
     const data = {
       content_ids: contentId ? [contentId] : [],
       content_name: product.name,
       content_type: "product",
-      value: sellingPrice,
+      value: Math.round(amount * 100) / 100,
       currency: "INR",
     };
     fbEvent("ViewContent", data, eventID);

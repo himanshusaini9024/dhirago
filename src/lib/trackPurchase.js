@@ -1,5 +1,6 @@
 import { fbEvent } from "./facebookPixel";
 import { pushGaEcommerce, toGaItems } from "./gaEcommerce";
+import { trackClarityPurchase } from "./clarity";
 
 const PURCHASE_KEY = "dhirago_purchase_tracked";
 const PENDING_KEY = "dhirago_pending_purchase";
@@ -121,6 +122,12 @@ export async function trackPurchase(order) {
     },
     eventID,
   );
+
+  trackClarityPurchase({
+    orderNumber: transactionId,
+    value,
+    paymentMethod: order.payment_method,
+  });
 
   markTracked(orderNumber);
   return true;

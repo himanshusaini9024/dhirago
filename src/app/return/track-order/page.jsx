@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Josefin_Sans } from "next/font/google";
 import { useSelector } from "react-redux";
 import API from "../../../lib/api";
-import OrderDetailsUI from "../../../components/orders";
+// import OrderDetailsUI from "../../../components/orders";
+import OrderDetailsUI from "../../../components/track";
 
 const josefin = Josefin_Sans({
   subsets: ["latin"],

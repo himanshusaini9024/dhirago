@@ -36,6 +36,19 @@ function useIsMobile() {
 }
 const BORDER = "0.5px solid #dedad2";
 
+function isIndigoJacket(product = {}) {
+  const haystack = [
+    product?.name,
+    product?.slug,
+    product?.color,
+    product?.colors,
+  ]
+    .map((value) => String(value || "").toLowerCase())
+    .join(" ");
+  const isJacket = isBygonesProduct(product) || haystack.includes("jacket");
+  return isJacket && haystack.includes("indigo");
+}
+
 const SectionLabel = ({ children }) => (
   <p
     style={{
@@ -250,6 +263,7 @@ export default function Content({ product }) {
   }, [product, measurements]);
 
   const isBygones = useMemo(() => isBygonesProduct(product), [product]);
+  const showIndigoBleedNote = useMemo(() => isIndigoJacket(product), [product]);
   const cartItems = useSelector((s) => s.cart?.cartItems || []);
 
   const hasSizeGuide = useMemo(() => {
@@ -940,16 +954,20 @@ export default function Content({ product }) {
 <div style={{ paddingTop: "10px" }}>
             <p style={prose}>
               
-              {isBygones && (
-                <span className="font-medium">
-                  -One of a kind- Each jacket in BYGONES is made from vintage
-                  Kantha fabric and only one piece of each design is available
-                   <br />
-                    -Garment fabric colour(s) may vary slightly due to photographic
-              lighting sources or your screen settings.
-                </span>
-                
-              )}
+              <span className="font-medium">
+                -One of a kind- Each jacket in BYGONES is made from vintage
+                Kantha fabric and only one piece of each design is available
+                <br />
+                -Garment fabric colour(s) may vary slightly due to photographic
+                lighting sources or your screen settings.
+                {showIndigoBleedNote && (
+                  <>
+                    <br />
+                    -Slight colour bleeding is a natural characteristic of
+                    indigo-dyed fabrics.
+                  </>
+                )}
+              </span>
             </p>
           </div>
         </AccordionRow>

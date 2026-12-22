@@ -205,6 +205,14 @@ export default function OrdersPage() {
                           <p className="text-base md:text-lg font-medium">
                             #{order.order_number}
                           </p>
+                          {order.order_type === "exchange" && (
+                            <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
+                              Exchange order
+                              {order.parent_order?.order_number
+                                ? ` · from #${order.parent_order.order_number}`
+                                : ""}
+                            </span>
+                          )}
                         </div>
                         <div className="sm:hidden text-right">
                           <p className="text-xs text-gray-400">TOTAL</p>
@@ -512,6 +520,11 @@ export default function OrdersPage() {
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-base md:text-lg font-semibold">
                     Order #{selectedOrder.order_number}
+                    {selectedOrder.order_type === "exchange" && (
+                      <span className="ml-2 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
+                        Exchange order
+                      </span>
+                    )}
                   </h2>
                   <button
                     onClick={() => setSelectedOrder(null)}

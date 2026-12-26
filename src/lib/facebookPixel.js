@@ -5,18 +5,84 @@ export const newEventId = (prefix = "evt") =>
 
 import { shouldLoadMetaPixel } from "./metaEnv";
 
-export const fbEvent = (event, data = {}, eventID = null) => {
-  // MetaPixel is not mounted on local/LAN; still guard in case fbq exists from elsewhere.
-  if (typeof window === "undefined" || !shouldLoadMetaPixel()) return;
-  if (typeof window.fbq !== "function") return;
+const pendingPixelEvents = [];
+let pixelFlushTimer = null;
 
+/** Meta requires a numeric value > 0 and a 3-letter currency on commerce events. */
+export function normalizeMetaCustomData(data = {}) {
+  const next = { ...data };
+  const value = Number(next.value);
+  if (Number.isFinite(value) && value > 0) {
+    next.value = Math.round(value * 100) / 100;
+    const currency = String(next.currency || "INR")
+      .trim()
+      .toUpperCase();
+    next.currency = /^[A-Z]{3}$/.test(currency) ? currency : "INR";
+  } else {
+    delete next.value;
+    delete next.currency;
+  }
+  return next;
+}
+
+const sendPixelEvent = (event, data, eventID) => {
   if (eventID) {
-    window.fbq("track", event, data, {
-      eventID,
-    });
+    window.fbq("track", event, data, { eventID });
   } else {
     window.fbq("track", event, data);
   }
+};
+
+const flushPendingPixelEvents = () => {
+  if (typeof window === "undefined" || typeof window.fbq !== "function") {
+    return false;
+  }
+  while (pendingPixelEvents.length) {
+    const item = pendingPixelEvents.shift();
+    sendPixelEvent(item.event, item.data, item.eventID);
+  }
+  return true;
+};
+
+const schedulePixelFlush = () => {
+  if (pixelFlushTimer || typeof window === "undefined") return;
+  let attempts = 0;
+  pixelFlushTimer = window.setInterval(() => {
+    attempts += 1;
+    if (flushPendingPixelEvents() || attempts >= 100) {
+      window.clearInterval(pixelFlushTimer);
+      pixelFlushTimer = null;
+    }
+  }, 100);
+};
+
+export const fbEvent = (event, data = {}, eventID = null) => {
+  // MetaPixel is not mounted on local/LAN; still guard in case fbq exists from elsewhere.
+  if (typeof window === "undefined" || !shouldLoadMetaPixel()) return;
+
+  const payload = normalizeMetaCustomData(data);
+  const commerceEvents = new Set([
+    "ViewContent",
+    "AddToCart",
+    "InitiateCheckout",
+    "Purchase",
+  ]);
+  if (
+    commerceEvents.has(event) &&
+    !(Number(payload.value) > 0 && payload.currency)
+  ) {
+    return;
+  }
+
+  // Pixel script is lazy; queue until fbq exists so ViewContent is not dropped.
+  if (typeof window.fbq !== "function") {
+    pendingPixelEvents.push({ event, data: payload, eventID });
+    schedulePixelFlush();
+    return;
+  }
+
+  flushPendingPixelEvents();
+  sendPixelEvent(event, payload, eventID);
 };
 
 /** Read a cookie exactly as stored. Do not decode — fbclid is case-sensitive and may contain %. */

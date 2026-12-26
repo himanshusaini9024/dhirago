@@ -139,12 +139,16 @@ export default function Content({ product }) {
 
     const eventID = newEventId("view");
     const contentId = metaContentId(product);
+    const value = Math.round(amount * 100) / 100;
     const data = {
       content_ids: contentId ? [contentId] : [],
       content_name: product.name,
       content_type: "product",
-      value: Math.round(amount * 100) / 100,
+      value,
       currency: "INR",
+      contents: contentId
+        ? [{ id: contentId, quantity: 1, item_price: value }]
+        : [],
     };
     fbEvent("ViewContent", data, eventID);
     sendMetaEvent({ event_name: "ViewContent", event_id: eventID, custom_data: data });
@@ -322,18 +326,20 @@ export default function Content({ product }) {
 
     const eventID = newEventId("atc");
     const contentId = metaContentId(product);
+    const atcValue = Math.round(Number(sellingPrice) * 100) / 100;
+    if (!(atcValue > 0)) return;
     const metaData = {
       content_ids: contentId ? [contentId] : [],
       content_name: product.name,
       content_type: "product",
-      value: sellingPrice,
+      value: atcValue,
       currency: "INR",
       contents: contentId
         ? [
             {
               id: contentId,
               quantity: 1,
-              item_price: sellingPrice,
+              item_price: atcValue,
             },
           ]
         : [],

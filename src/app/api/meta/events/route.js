@@ -67,6 +67,19 @@ export async function POST(req) {
     if (input.custom_data?.[key] !== undefined) customData[key] = input.custom_data[key];
   }
 
+  const value = Number(customData.value);
+  const currency = String(customData.currency || "")
+    .trim()
+    .toUpperCase();
+  if (!Number.isFinite(value) || value <= 0 || !/^[A-Z]{3}$/.test(currency)) {
+    return NextResponse.json(
+      { success: false, error: "value and currency are required" },
+      { status: 400 },
+    );
+  }
+  customData.value = Math.round(value * 100) / 100;
+  customData.currency = currency;
+
   const forwardedFor = req.headers.get("x-forwarded-for") || "";
   const userData = {
     client_ip_address:

@@ -101,3 +101,12 @@ video {
 .intro-link:hover {
   opacity: 0.55;
 }
+
+/* Category cards — 11-11 style press preview of the second image */
+.group.show-secondary .product-item-image-primary {
+  opacity: 0;
+}
+
+.group.show-secondary .product-item-image-secondary {
+  opacity: 1;
+}

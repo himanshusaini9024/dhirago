@@ -46,9 +46,10 @@ const ProductItem = ({
   const imageList = sortProductImages(images);
   const baseURL = process.env.NEXT_PUBLIC_IMG_URL;
 
-  const [hovered, setHovered] = useState(false);
   const [touched, setTouched] = useState(false);
+  const [showSecondary, setShowSecondary] = useState(false);
   const cardRef = useRef(null);
+  const hasSecondImage = Boolean(imageList?.[1]?.url);
 
   useEffect(() => {
     if (!touched) return;
@@ -74,47 +75,36 @@ const ProductItem = ({
     category,
   });
 
-  // 🔥 AUTO SLIDE ALWAYS
-  // useEffect(() => {
-  //   if (imageList.length <= 1) return;
-
-  //   const interval = setInterval(() => {
-  //     setIndex((prev) => (prev + 1) % imageList.length);
-  //   }, 3000); // ⏱️ speed (change if needed)
-
-  //   return () => clearInterval(interval);
-  // }, [imageList.length]);
+  const imageSrc = (index) =>
+    imageList?.[index]?.url
+      ? baseURL + imageList[index].url
+      : "/images/placeholder.png";
 
   return (
     <div
       ref={cardRef}
-      className="group cursor-pointer mt-4 md:mt-0"
-      onTouchStart={() => setTouched(true)}
+      className={`group cursor-pointer mt-4 md:mt-0 ${
+        showSecondary ? "show-secondary" : ""
+      }`}
+      onTouchStart={() => {
+        setTouched(true);
+        if (hasSecondImage) setShowSecondary(true);
+      }}
+      onTouchEnd={() => setShowSecondary(false)}
+      onTouchCancel={() => setShowSecondary(false)}
     >
       {/* IMAGE */}
 
-      <div
-        className="relative w-full aspect-[4/6] md:aspect-[4/6] overflow-hidden bg-[#f5f5f5]"
-        onMouseEnter={() => setHovered(true)}
-        onTouchStart={() => setHovered(true)}
-        onMouseLeave={() => {
-          setHovered(false);
-        }}
-        onTouchEnd={() => setHovered(false)}
-      >
-        <Link href={`/product/${slug}`}>
+      <div className="relative w-full aspect-[4/6] md:aspect-[4/6] overflow-hidden bg-[#f5f5f5]">
+        <Link href={`/product/${slug}`} className="block h-full w-full">
           <div className="relative w-full h-full overflow-hidden">
-            {/* First Image */}
-
             <Image
-              src={
-                imageList?.[0]?.url
-                  ? baseURL + imageList[0].url
-                  : "/images/placeholder.png"
-              }
+              src={imageSrc(0)}
               alt={name}
-              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
-                hovered ? "opacity-0" : "opacity-100"
+              className={`product-item-image-primary pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+                hasSecondImage
+                  ? "[@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0"
+                  : ""
               }`}
               width={600}
               height={900}
@@ -123,16 +113,11 @@ const ProductItem = ({
               priority={priority}
             />
 
-            {/* Second Image — only mount after hover to avoid loading 22 images upfront */}
-            {hovered && imageList?.[1] && (
+            {hasSecondImage && (
               <Image
-                src={
-                  imageList?.[1]?.url
-                    ? baseURL + imageList[1].url
-                    : "/images/placeholder.png"
-                }
-                alt={name}
-                className="absolute inset-0 w-full h-full object-cover opacity-100"
+                src={imageSrc(1)}
+                alt=""
+                className="product-item-image-secondary pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"
                 width={600}
                 height={900}
                 sizes={imageSizes}
@@ -191,7 +176,7 @@ const ProductItem = ({
       />
 
       {/* DETAILS */}
-      <div className="mt-[1.1rem] ">
+      <Link href={`/product/${slug}`} className="mt-[1.1rem] block">
         <h6 className="text-xs md:text-sm uppercase text-black text-center">
           {name}
         </h6>
@@ -210,34 +195,34 @@ const ProductItem = ({
             </p>
           )}
         </div>
-        {showSizes && !soldOut && (
-          <div
-            className={`mt-3 flex flex-wrap justify-center gap-1.5 md:gap-2 transition-all duration-300 ease-out ${
-              touched ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"
-            } md:opacity-0 md:translate-y-1 md:group-hover:opacity-100 md:group-hover:translate-y-0`}
-          >
-            {sizes.map((s) => (
-              <span
-                key={s.label}
-                title={s.inStock ? undefined : "Out of stock"}
-                className={`relative inline-flex min-w-[30px] md:min-w-[34px] h-[26px] md:h-[28px] items-center justify-center overflow-hidden px-2 text-[10px] md:text-[11px] font-medium uppercase tracking-[0.14em] transition-all duration-200 ${
-                  s.inStock
-                    ? "border border-[#e4e0da] bg-white text-[#111] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_-4px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 hover:border-[#111] hover:shadow-[0_6px_16px_-6px_rgba(0,0,0,0.25)]"
-                    : "border border-dashed border-[#e6e3de] bg-[#faf9f7] text-[#b5b0a8]"
-                }`}
-              >
-                {s.label}
-                {!s.inStock && (
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute left-1/2 top-1/2 h-px w-[140%] -translate-x-1/2 -translate-y-1/2 -rotate-[24deg] bg-[#cfc9c0]"
-                  />
-                )}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
+      </Link>
+      {showSizes && !soldOut && (
+        <div
+          className={`mt-3 flex flex-wrap justify-center gap-1.5 md:gap-2 transition-all duration-300 ease-out ${
+            touched ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"
+          } md:opacity-0 md:translate-y-1 md:group-hover:opacity-100 md:group-hover:translate-y-0`}
+        >
+          {sizes.map((s) => (
+            <span
+              key={s.label}
+              title={s.inStock ? undefined : "Out of stock"}
+              className={`relative inline-flex min-w-[30px] md:min-w-[34px] h-[26px] md:h-[28px] items-center justify-center overflow-hidden px-2 text-[10px] md:text-[11px] font-medium uppercase tracking-[0.14em] transition-all duration-200 ${
+                s.inStock
+                  ? "border border-[#e4e0da] bg-white text-[#111] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_-4px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 hover:border-[#111] hover:shadow-[0_6px_16px_-6px_rgba(0,0,0,0.25)]"
+                  : "border border-dashed border-[#e6e3de] bg-[#faf9f7] text-[#b5b0a8]"
+              }`}
+            >
+              {s.label}
+              {!s.inStock && (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute left-1/2 top-1/2 h-px w-[140%] -translate-x-1/2 -translate-y-1/2 -rotate-[24deg] bg-[#cfc9c0]"
+                />
+              )}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

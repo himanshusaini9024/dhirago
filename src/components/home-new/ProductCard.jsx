@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatPrice, josefin, productImage } from "./theme";
 import { resolveProductPrice } from "../../lib/festiveSale";
+import { isOutOfStock } from "../../utils/stock";
 
 export default function ProductCard({ product, priority = false }) {
   const front = productImage(product, 0);
@@ -9,6 +10,7 @@ export default function ProductCard({ product, priority = false }) {
   const { selling, mrp: listMrp, discount: off } = resolveProductPrice(product);
   const mrp = listMrp;
   const href = product?.slug ? `/product/${product.slug}` : null;
+  const soldOut = isOutOfStock(product);
 
   if (!href) {
     return (
@@ -52,6 +54,11 @@ export default function ProductCard({ product, priority = false }) {
             quality={70}
             className="pointer-events-none object-cover opacity-0 transition-opacity duration-700 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"
           />
+        )}
+        {soldOut && (
+          <span className="pointer-events-none absolute left-2 top-2 z-[4] bg-white/90 px-2 py-1 text-[9px] md:text-[10px] uppercase tracking-[0.18em] text-[#1b1b1b]">
+            Out of stock
+          </span>
         )}
       </div>
 

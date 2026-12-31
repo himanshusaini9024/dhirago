@@ -18,11 +18,19 @@ export const metadata = generateSEO({
 });
 
 export default async function Home() {
-  const data = await getCategoryProducts("shirts");
+  const [data, bygonesData] = await Promise.all([
+    getCategoryProducts("shirts"),
+    getCategoryProducts("bygones"),
+  ]);
   const products = Array.isArray(data?.products)
     ? data.products
     : Array.isArray(data?.category)
       ? data.category
+      : [];
+  const bygones = Array.isArray(bygonesData?.products)
+    ? bygonesData.products
+    : Array.isArray(bygonesData?.category)
+      ? bygonesData.category
       : [];
 
   const productLinks = products.slice(0, 12).map((p) => ({
@@ -76,7 +84,7 @@ export default async function Home() {
         description="Dhirago Fashion is a luxury Indian menswear brand from Udaipur. We craft premium shirts, jackets, and timeless garments with natural fabrics, hand embroidery, block printing, and thoughtful design."
         links={[...SITE_LINKS, ...productLinks]}
       />
-      <HomeNew products={products} />
+      <HomeNew products={products} bygones={bygones} />
     </main>
   );
 }

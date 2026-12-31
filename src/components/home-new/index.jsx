@@ -58,11 +58,27 @@ const SPOTLIGHT = [
   "hand-detailed-rust-shirt",
 ];
 
-export default function HomeNew({ products = [] }) {
+const withLiveStock = (product, liveProducts) => {
+  const live = liveProducts.find(
+    (item) =>
+      String(item.id) === String(product.id) || item.slug === product.slug,
+  );
+  if (!live) return product;
+  return {
+    ...product,
+    inStock: live.inStock,
+    sizeStock: live.sizeStock,
+  };
+};
+
+export default function HomeNew({ products = [], bygones = [] }) {
   const active = products.filter((p) => p.status !== "inactive");
   const newArrivals = shopCollection.products;
+  const liveBygones = Array.isArray(bygones) ? bygones : [];
   const bygonesArrivals = Array.isArray(shopCollection.bygones)
-    ? shopCollection.bygones.filter((p) => p.status !== "inactive")
+    ? shopCollection.bygones
+        .filter((p) => p.status !== "inactive")
+        .map((p) => withLiveStock(p, liveBygones))
     : [];
 
   const indigo = bySlug(active, "soft-lilac-hand-detailed-button-shirt") || active[2];
